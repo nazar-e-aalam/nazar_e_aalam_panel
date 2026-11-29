@@ -1670,6 +1670,7 @@ def crash_diagnostics(
     )
     return {
         "fingerprint": id,
+        "group": {k: getattr(group, k) for k in ("id", "exception", "frame", "version", "count", "created_at", "github_number")},
         "occurrences": group.count,
         "recorded_events": total,
         "affected_users_recorded": affected,

@@ -324,6 +324,12 @@
       return fetchBlobUrl(path);
     },
 
+    crashDiagnostics(id, params, opts) {
+      return root.api.get(`${BASE}/crashes/${encodeURIComponent(id)}/diagnostics${qs(params)}`, reqOpts(opts));
+    },
+    ticketDiagnostics(id, opts) {
+      return root.api.get(`${BASE}/tickets/${encodeURIComponent(id)}/diagnostics`, reqOpts(opts));
+    },
     listCrashes(opts) {
       return root.api.get(`${BASE}/crashes`, reqOpts(opts));
     },

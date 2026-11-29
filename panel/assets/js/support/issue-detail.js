@@ -725,6 +725,7 @@
       `<div class="sr-comment is-author">` +
       `<div class="sr-comment-head"><strong>Private User Report</strong><span class="sr-muted">${esc(NS.ui.fullTime(ticket.created_at))}</span></div>` +
       `<div class="sr-comment-body" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(ticket.description)}</div>` +
+      `<div id="sr-ticket-diagnostics" class="sr-crash-detail" style="padding:16px">Loading private diagnostics…</div>` +
       `<div id="sr-tkt-atts" style="padding:0 16px 14px"></div>` +
       `</div>` +
       (ticket.messages || [])
@@ -754,6 +755,13 @@
           ? `<div class="sr-muted">This ticket is ${esc(ticket.status)}. Reopen it to send replies.</div>`
           : "") +
       `</div>`;
+
+    const diagHost=host.querySelector('#sr-ticket-diagnostics');
+    NS.api.ticketDiagnostics(ticketId).then(result=>{
+      if(!diagHost.isConnected||!NS.isCurrent(gen))return;
+      const fields=Object.entries(result.diagnostics||{});
+      diagHost.innerHTML=fields.length?`<details><summary>Private app diagnostics</summary><div class="sr-crash-fields">${fields.map(([k,v])=>`<div><small>${esc(k.replaceAll('_',' '))}</small><strong>${esc(String(v))}</strong></div>`).join('')}</div></details>`:'<span class="sr-muted">No app diagnostics submitted.</span>';
+    }).catch(err=>{if(diagHost.isConnected)diagHost.textContent='Diagnostics unavailable: '+err.message;});
 
     host.querySelector("#sr-tkt-back").addEventListener("click", () => {
       createdBlobUrls.forEach((u) => {

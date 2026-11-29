@@ -117,6 +117,11 @@
       return;
     }
 
+    if (NS.state.view === "crash" && NS.state.detail?.type === "crash") {
+      await NS.issues.renderCrashDetail(content, NS.state.detail.id, gen);
+      return;
+    }
+
     switch (NS.state.tab) {
       case "issues":
         await NS.issues.render(content, gen);
@@ -150,6 +155,11 @@
     NS.state.view = "detail";
     NS.state.detail = { type: "issue", id: Number(number) };
     renderWorkspace();
+  };
+
+  NS.openCrashDetail = function(id) {
+    NS.state.tab = "issues"; NS.state.source = "crashes"; NS.state.view = "crash";
+    NS.state.detail = {type:"crash", id:String(id)}; renderWorkspace();
   };
 
   NS.openTicketDetail = function openTicketDetail(id) {

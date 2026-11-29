@@ -747,16 +747,53 @@
     await load();
   }
 
+  async function renderCrashDetail(content, id, gen) {
+    const esc = NS.esc;
+    const ic = NS.ui.ic;
+    content.innerHTML = `<section class="sr-crash-page"><div class="sr-crash-toolbar"><button class="sr-btn" data-back>${ic('chevron-left')} Crash groups</button><span class="sr-muted">Reliability / Crash details</span></div><div data-crash-main>Loading crash details…</div></section>`;
+    const page = content.firstElementChild, host = page.querySelector('[data-crash-main]');
+    const active = () => page.isConnected && NS.isCurrent(gen);
+    let c, data, skip=0, selected=0, busy=false;
+    const limit=20;
+    const trace = event => (event?.stack || []).map((f,i)=>`#${i} ${f.symbol} (${f.file}${f.line ? ':'+f.line : ''}${f.column ? ':'+f.column : ''})`).join('\n');
+    const fields = obj => Object.entries(obj||{}).map(([k,v])=>`<div><small>${esc(k.replaceAll('_',' '))}</small><strong>${esc(String(v))}</strong></div>`).join('');
+    function draw() {
+      const event=data.items[selected];
+      host.innerHTML=`<div class="sr-crash-heading"><div><span class="sr-crash-critical">Critical exception</span><h1>${esc(c.exception)}</h1><p class="sr-mono">${esc(c.frame)}</p><p class="sr-muted">First seen ${esc(NS.ui.fullTime(c.created_at))}</p></div><div class="sr-crash-toolbar">${c.github_number?`<button class="sr-btn" data-github>GitHub #${esc(String(c.github_number))}</button>`:NS.perm('support:write')?'<button class="sr-btn sr-btn-primary" data-publish>Publish to GitHub</button>':''}<button class="sr-btn" data-refresh>Refresh</button></div></div><div class="sr-crash-metrics">${fields({'Occurrences':data.occurrences,'Recorded events':data.recorded_events,'Affected users (recorded)':data.affected_users_recorded,'Release':c.version})}</div><div class="sr-crash-layout"><section class="sr-crash-card"><div class="sr-crash-toolbar"><h2>Stack trace</h2>${event?'<button class="sr-btn sr-btn-sm" data-copy>Copy stack</button><button class="sr-btn sr-btn-sm" data-export>Export JSON</button>':''}</div>${event?`<div class="sr-crash-toolbar sr-crash-event-nav"><button class="sr-btn" data-prev ${skip===0&&selected===0?'disabled':''}>Previous</button><select class="sr-input" data-event aria-label="Select occurrence">${data.items.map((v,i)=>`<option value="${i}" ${i===selected?'selected':''}>Event ${skip+i+1} · ${esc(NS.ui.fullTime(v.created_at))}</option>`).join('')}</select><button class="sr-btn" data-next ${selected===data.items.length-1&&skip+data.items.length>=data.recorded_events?'disabled':''}>Next</button></div><div class="sr-crash-stack">${(event.stack||[]).map((f,i)=>`<div class="sr-crash-frame"><span class="sr-muted">#${i}</span><div><strong>${esc(f.symbol)}</strong><code>${esc(f.file)}${f.line?':'+esc(String(f.line)):''}${f.column?':'+esc(String(f.column)):''}</code></div></div>`).join('')||'<div class="sr-crash-empty"><strong>No stack frames recorded</strong><p>This event did not include a stack trace. Device information is still available.</p></div>'}</div>`:'<p>No diagnostic events recorded.</p>'}</section><section class="sr-crash-card sr-crash-device"><h2>Device & application</h2><div class="sr-crash-fields">${fields(event?.diagnostics)||'<p>No device information recorded.</p>'}</div>${event?`<p class="sr-muted sr-mono">Event ${esc(event.event_id)}</p>`:''}<p class="sr-muted sr-mono">Group ${esc(id)}</p></section></div>`;
+    }
+    async function load() {
+      if(busy)return; busy=true; host.textContent='Loading crash diagnostics…';
+      try { const result=await NS.api.crashDiagnostics(id,{skip,limit}); if(!active())return; c=result.group; if(!c)throw Error('Crash group not found in current list'); data=result; selected=0; draw(); }
+      catch(err){if(active())host.innerHTML=`<p>${esc(err.message||'Unable to load diagnostics')}</p><button class="sr-btn" data-refresh>Retry</button>`;} finally{busy=false;}
+    }
+    page.addEventListener('change',e=>{if(e.target.matches('[data-event]')&&!busy){selected=Number(e.target.value);draw();}});
+    page.addEventListener('click',async e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.hasAttribute('data-back')){NS.state.view='list';NS.state.detail=null;NS.state.source='crashes';NS.renderWorkspace();return;}
+      if(busy)return;
+      if(b.hasAttribute('data-refresh'))await load();
+      else if(b.hasAttribute('data-prev')){if(selected>0){selected--;draw();}else if(skip>0){skip=Math.max(0,skip-limit);await load();if(active()&&data?.items?.length){selected=data.items.length-1;draw();}}}
+      else if(b.hasAttribute('data-next')){if(selected+1<data.items.length){selected++;draw();}else if(skip+data.items.length<data.recorded_events){skip+=limit;await load();}}
+      else if(b.hasAttribute('data-github'))NS.openIssueDetail(c.github_number);
+      else if(b.hasAttribute('data-publish')){busy=true;b.disabled=true;b.textContent='Publishing…';try{const r=await NS.api.publishCrash(id);if(active()){c.github_number=r.github_number;NS.toast('Published GitHub #'+r.github_number);draw();}}catch(err){if(active()){NS.toast(err.message||'Publish failed',true);draw();}}finally{busy=false;}}
+      else if(b.hasAttribute('data-copy')){try{await navigator.clipboard.writeText(trace(data.items[selected]));NS.toast('Stack copied');}catch(_){NS.toast('Clipboard unavailable',true);}}
+      else if(b.hasAttribute('data-export')){const event=data.items[selected];const url=URL.createObjectURL(new Blob([JSON.stringify(event,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='crash-'+event.event_id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    });
+    await load();
+  }
+
   async function renderCrashes(bodyEl, gen) {
     const ic = NS.ui.ic;
     const esc = NS.esc;
     bodyEl.innerHTML = `<div class="sr-list-box" id="sr-crash-rows">${NS.ui.issueRowsSkeleton(5)}</div>`;
     const rowsEl = bodyEl.querySelector("#sr-crash-rows");
 
+    let crashItems = [];
     async function load() {
       rowsEl.innerHTML = NS.ui.issueRowsSkeleton(5);
       try {
         const items = await NS.api.listCrashes();
+        crashItems = items || [];
         if (!NS.isCurrent(gen)) return;
         if (!items || !items.length) {
           rowsEl.innerHTML = NS.ui.emptyState(
@@ -774,7 +811,7 @@
               `<span class="sr-issue-state-ic" style="color:var(--sr-danger)">${ic("alert")}</span>` +
               `<div class="sr-issue-body">` +
               `<div class="sr-issue-title-line">` +
-              `<strong class="sr-mono">${esc(c.exception)}</strong>` +
+              `<button type="button" class="sr-link-btn sr-mono" data-crash-detail="${esc(c.id)}">${esc(c.exception)}</button>` +
               NS.ui.badge(`${c.count} occurrences`, "danger") +
               NS.ui.badge(`v${c.version}`, "neutral") +
               (c.github_number
@@ -798,6 +835,8 @@
     }
 
     rowsEl.addEventListener("click", async (e) => {
+      const detailBtn = e.target.closest("[data-crash-detail]");
+      if(detailBtn){const c=crashItems.find(x=>x.id===detailBtn.dataset.crashDetail);if(c)NS.openCrashDetail(c.id);return;}
       const openBtn = e.target.closest("[data-open-crash-issue]");
       if (openBtn) {
         NS.openIssueDetail(Number(openBtn.dataset.openCrashIssue));
@@ -1123,5 +1162,5 @@
     else await renderGithubIssues(bodyEl, gen);
   }
 
-  NS.issues = { render, ISSUE_TYPES, PLATFORMS, CHANNELS };
+  NS.issues = { render, renderCrashDetail, ISSUE_TYPES, PLATFORMS, CHANNELS };
 })(typeof window !== "undefined" ? window : globalThis);

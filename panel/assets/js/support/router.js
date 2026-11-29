@@ -19,7 +19,7 @@
   const STATES = ["open", "closed", "all"];
   const SIMPLE_TABS = ["labels", "notifications", "settings"];
 
-  const base = () => root.NEA_BASE || location.pathname.replace(/[^/]*$/, "");
+  const base = () => root.NEA_BASE || "/panel/";
 
   function buildUrl() {
     const s = NS.state;
@@ -30,6 +30,8 @@
       sub = `issue/${s.detail.id}`;
     } else if (s.view === "ticket" && s.detail && s.detail.type === "ticket") {
       sub = `ticket/${encodeURIComponent(s.detail.id)}`;
+    } else if (s.view === "crash" && s.detail?.type === "crash") {
+      sub = `crash/${encodeURIComponent(s.detail.id)}`;
     } else if (s.tab === "issues") {
       if (s.view === "compose") sub = "issues/new";
       else if (s.source === "tickets") sub = "tickets";
@@ -69,6 +71,8 @@
       s.source = "tickets";
       s.view = "ticket";
       s.detail = { type: "ticket", id: decodeURIComponent(b) };
+    } else if (a === "crash" && /^[a-f0-9]{64}$/.test(b || "")) {
+      s.tab="issues"; s.source="crashes"; s.view="crash"; s.detail={type:"crash",id:b};
     } else if (a === "issues" && b === "new") {
       s.tab = "issues";
       s.source = "github";
