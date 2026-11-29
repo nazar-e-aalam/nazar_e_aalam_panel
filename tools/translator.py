@@ -1,17 +1,3 @@
-"""
-Translation service shared by dua and dhikr routes.
-
-Public API:
-    translate_dua_fields(en_short, en_full, en_fazilat) -> dict[str, str | None]
-
-Returns all 15 translated field names:
-    guj_short_name, guj_full_name, guj_fazilat,
-    hin_short_name, hin_full_name, hin_fazilat,
-    ur_short_name,  ur_full_name,  ur_fazilat,
-    ar_short_name,  ar_full_name,  ar_fazilat,
-    sw_short_name,  sw_full_name,  sw_fazilat
-"""
-
 from __future__ import annotations
 
 import logging

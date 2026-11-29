@@ -2,16 +2,18 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 
-// If already signed in, jump to the panel (or `next=` if provided)
-if (api.isAuthenticated()) {
-  const p = new URLSearchParams(location.search);
-  location.replace(p.get("next") || "../index.html");
+// `next` must be a same-site absolute path (e.g. /panel/support/issue/1), never an external URL
+function safeNext() {
+  const n = new URLSearchParams(location.search).get("next") || "";
+  return /^\/(?![\/\\])/.test(n) ? n : "../index.html";
 }
 
-const nextUrl = (() => {
-  const p = new URLSearchParams(location.search);
-  return p.get("next") || "../index.html";
-})();
+// If already signed in, jump to the panel (or `next=` if provided)
+if (api.isAuthenticated()) {
+  location.replace(safeNext());
+}
+
+const nextUrl = safeNext();
 
 let challenge = null;
 let resendTimer = null;

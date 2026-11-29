@@ -2932,137 +2932,222 @@ tbody tr:hover {
 
 /* Sidebar navigation */
 nav a:hover {
-    background: linear-gradient(
-        135deg,
-        rgba(249, 115, 22, 0.18),
-        rgba(251, 146, 60, 0.10)
-    );
-    border-color: rgba(249, 115, 22, 0.40);
-    color: var(--or, #f97316);
-    box-shadow: 0 4px 18px rgba(249, 115, 22, 0.12);
+  background: linear-gradient(
+    135deg,
+    rgba(249, 115, 22, 0.18),
+    rgba(251, 146, 60, 0.1)
+  );
+  border-color: rgba(249, 115, 22, 0.4);
+  color: var(--or, #f97316);
+  box-shadow: 0 4px 18px rgba(249, 115, 22, 0.12);
 }
 
 /* Dashboard cards */
 .card:hover {
-    border-color: rgba(249, 115, 22, 0.35);
-    box-shadow:
-        0 8px 30px rgba(249, 115, 22, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  border-color: rgba(249, 115, 22, 0.35);
+  box-shadow:
+    0 8px 30px rgba(249, 115, 22, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 /* Table rows */
 tbody tr:hover {
-    background: rgba(249, 115, 22, 0.09);
+  background: rgba(249, 115, 22, 0.09);
 }
 
 /* Masnoon Dua category cards */
 .category-tile:hover {
-    background: linear-gradient(
-        135deg,
-        rgba(249, 115, 22, 0.15),
-        rgba(251, 146, 60, 0.06)
-    );
-    border-color: var(--or, #f97316);
+  background: linear-gradient(
+    135deg,
+    rgba(249, 115, 22, 0.15),
+    rgba(251, 146, 60, 0.06)
+  );
+  border-color: var(--or, #f97316);
 }
 
 /* Language tabs, segmented controls and chips */
 .seg button:hover,
 .chip:hover,
 .csel-opt:hover {
-    background: rgba(249, 115, 22, 0.12);
-    color: var(--or, #f97316);
+  background: rgba(249, 115, 22, 0.12);
+  color: var(--or, #f97316);
 }
 
 /* Quick actions and tools */
 .qa button:hover,
 .tool:hover {
-    background: rgba(249, 115, 22, 0.12);
-    border-color: rgba(249, 115, 22, 0.35);
+  color: white;
+  background: rgba(249, 115, 22, 0.12);
+  border-color: rgba(249, 115, 22, 0.35);
 }
 
 /* ULTRA GLASS — Unified Spotlight */
 
 /* Disable the original oversized glow */
 .card::before {
-    background: none;
-    opacity: 0 !important;
+  background: none;
+  opacity: 0 !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .glass-spotlight {
+    position: relative;
+    --glow-radius: 100px;
+  }
 
-    .glass-spotlight {
-        position: relative;
-        --glow-radius: 100px;
-    }
+  .glass-spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
 
-    .glass-spotlight::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        pointer-events: none;
-        z-index: 1;
+    background: radial-gradient(
+      circle var(--glow-radius) at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 122, 26, 0.32) 0%,
+      rgba(255, 138, 42, 0.14) 30%,
+      rgba(255, 138, 42, 0.04) 65%,
+      transparent 100%
+    );
 
-        background: radial-gradient(
-            circle var(--glow-radius)
-            at var(--mx, 50%) var(--my, 50%),
-            rgba(255, 122, 26, 0.32) 0%,
-            rgba(255, 138, 42, 0.14) 30%,
-            rgba(255, 138, 42, 0.04) 65%,
-            transparent 100%
-        );
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
 
-        opacity: 0;
-        transition: opacity 160ms ease;
-    }
+  .glass-spotlight.spotlight-active::after {
+    opacity: 1;
+  }
 
-    .glass-spotlight.spotlight-active::after {
-        opacity: 1;
-    }
+  .card.glass-spotlight {
+    --glow-radius: 110px;
+  }
 
-    .card.glass-spotlight {
-        --glow-radius: 110px;
-    }
+  .category-tile.glass-spotlight {
+    --glow-radius: 95px;
+  }
 
-    .category-tile.glass-spotlight {
-        --glow-radius: 95px;
-    }
+  nav a.glass-spotlight,
+  .seg button.glass-spotlight,
+  .chip.glass-spotlight,
+  .csel-opt.glass-spotlight,
+  .qa button.glass-spotlight,
+  .b3.glass-spotlight,
+  .tool.glass-spotlight {
+    --glow-radius: 65px;
+  }
 
-    nav a.glass-spotlight,
-    .seg button.glass-spotlight,
-    .chip.glass-spotlight,
-    .csel-opt.glass-spotlight,
-    .qa button.glass-spotlight,
-    .b3.glass-spotlight,
-    .tool.glass-spotlight {
-        --glow-radius: 65px;
-    }
+  nav a:not(.act):hover {
+    background: rgba(255, 122, 26, 0.08);
+    color: var(--oi);
+  }
 
-    nav a:not(.act):hover {
-        background: rgba(255, 122, 26, 0.08);
-        color: var(--oi);
-    }
+  .chip:hover {
+    background: rgba(255, 122, 26, 0.08) !important;
+  }
 
-    .chip:hover {
-        background: rgba(255, 122, 26, 0.08) !important;
-    }
+  .seg button:not(.on):hover,
+  .b3:not(.danger):hover,
+  .csel-opt:hover {
+    background: rgba(255, 122, 26, 0.08);
+    color: var(--oi);
+  }
 
-    .seg button:not(.on):hover,
-    .b3:not(.danger):hover,
-    .csel-opt:hover {
-        background: rgba(255, 122, 26, 0.08);
-        color: var(--oi);
-    }
-
-    nav a.act,
-    .seg button.on {
-        color: #fff;
-        background: var(--grad);
-    }
+  nav a.act,
+  .seg button.on {
+    color: #fff;
+    background: var(--grad);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .glass-spotlight::after {
-        transition: none;
-    }
+  .glass-spotlight::after {
+    transition: none;
+  }
+}
+
+/* Support workspace */
+.support-shell {
+  display: grid;
+  gap: 20px;
+}
+.support-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #b94b2029, #ff9a3010);
+  border: 1px solid #ff984c44;
+}
+.support-hero h2 {
+  margin: 8px 0;
+  font-size: clamp(22px, 3vw, 32px);
+}
+.support-hero small {
+  color: #e88b48;
+  letter-spacing: 0.12em;
+}
+.support-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 12px;
+}
+.support-metrics > div,
+.support-thread > div {
+  padding: 18px;
+  border-radius: 18px;
+  border: 1px solid #ff984c30;
+  background: #ff984c09;
+  overflow-wrap: anywhere;
+}
+.support-metrics small {
+  display: block;
+  text-transform: capitalize;
+  opacity: 0.8;
+}
+.support-metrics strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 22px;
+}
+.support-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.support-body {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.support-body label {
+  display: grid;
+  gap: 8px;
+}
+.support-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.support-thread {
+  display: grid;
+  gap: 10px;
+}
+.support-body pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.support-body textarea {
+  width: 100%;
+}
+@media (max-width: 600px) {
+  .support-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .support-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

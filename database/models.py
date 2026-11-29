@@ -837,7 +837,9 @@ class MasnoonDua(TimestampMixin, Base):
     __tablename__ = "masnoon_duas"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     seed_key: Mapped[str] = mapped_column(String(190), unique=True)
-    category_id: Mapped[int] = mapped_column(ForeignKey("dua_categories.id", ondelete="RESTRICT"), index=True)
+    category_id: Mapped[int] = mapped_column(
+        ForeignKey("dua_categories.id", ondelete="RESTRICT"), index=True
+    )
     position: Mapped[int] = mapped_column(Integer, nullable=False)
     title: Mapped[dict] = mapped_column(JSON, nullable=False)
     content: Mapped[dict] = mapped_column(JSON, nullable=False)

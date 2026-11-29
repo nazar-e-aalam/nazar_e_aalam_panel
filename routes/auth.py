@@ -406,9 +406,6 @@ def me(user: User = Depends(get_current_user)) -> UserOut:
     return UserOut.model_validate(user)
 
 
-# Debug sessions are deliberately isolated from MySQL and production JWTs.
-# IMPORTANT: this store is PER PROCESS. Use one Gunicorn worker for reliable
-# testing; worker restarts erase all sessions.
 _DEBUG_LIFETIME = 3600
 _DEBUG_ACCESS_LIFETIME = 900
 _DEBUG_MAX_SESSIONS = 500
@@ -435,7 +432,7 @@ def _debug_hash(raw: str) -> str:
 
 
 def _debug_cleanup(now: float) -> None:
-    # Call while holding _DEBUG_LOCK. Expiration is checked on every request.
+
     for key, item in list(_DEBUG_SESSIONS.items()):
         if item.expires_at <= now:
             _DEBUG_ACCESS_EXPIRIES.pop(item.access_hash, None)
@@ -446,13 +443,13 @@ def _debug_issue(item: _DebugSession, now: float, *, rotate_refresh: bool) -> di
     access = "dbg_a_" + secrets.token_urlsafe(48)
     _DEBUG_ACCESS_EXPIRIES.pop(item.access_hash, None)
     item.access_hash = _debug_hash(access)
-    _DEBUG_ACCESS_EXPIRIES[item.access_hash] = min(item.expires_at, now + _DEBUG_ACCESS_LIFETIME)
+    _DEBUG_ACCESS_EXPIRIES[item.access_hash] = min(
+        item.expires_at, now + _DEBUG_ACCESS_LIFETIME
+    )
     if rotate_refresh:
         refresh = "dbg_r_" + secrets.token_urlsafe(48)
         item.refresh_hash = _debug_hash(refresh)
     else:
-        # Refresh credentials are never recoverable from their stored hash.
-        # Registration always rotates both credentials.
         raise RuntimeError("Debug registration must rotate refresh token")
     return {
         "access_token": access,
@@ -519,8 +516,11 @@ def refresh_debug_device(body: RefreshRequest) -> dict:
         now = time.time()
         _debug_cleanup(now)
         item = next(
-            (x for x in _DEBUG_SESSIONS.values()
-             if secrets.compare_digest(x.refresh_hash, digest)),
+            (
+                x
+                for x in _DEBUG_SESSIONS.values()
+                if secrets.compare_digest(x.refresh_hash, digest)
+            ),
             None,
         )
         if item is None:
@@ -541,14 +541,16 @@ def me_debug_device(
         now = time.time()
         _debug_cleanup(now)
         item = next(
-            (x for x in _DEBUG_SESSIONS.values()
-             if secrets.compare_digest(x.access_hash, digest)),
+            (
+                x
+                for x in _DEBUG_SESSIONS.values()
+                if secrets.compare_digest(x.access_hash, digest)
+            ),
             None,
         )
         if item is None:
             raise HTTPException(401, "Invalid or expired debug session")
-        # Access token expiry must be tracked separately from the session expiry.
-        # See _DEBUG_ACCESS_EXPIRIES, populated when tokens are issued.
+
         if _DEBUG_ACCESS_EXPIRIES.get(digest, 0) <= now:
             raise HTTPException(401, "Debug access token expired")
         return {
@@ -566,9 +568,7 @@ def me_debug_device(
 def register_device(
     body: DeviceRegisterRequest,
     request: Request,
-    credentials: HTTPAuthorizationCredentials | None = Depends(
-        _bearer_optional
-    ),
+    credentials: HTTPAuthorizationCredentials | None = Depends(_bearer_optional),
     session: Session = Depends(db.get_db),
 ) -> DeviceRegisterResponse:
     """
@@ -592,10 +592,7 @@ def register_device(
         if not allowed:
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail=(
-                    "Too many device registrations. "
-                    "Try again in a minute."
-                ),
+                detail=("Too many device registrations. Try again in a minute."),
             )
 
     uuid = body.device_uuid.strip()
@@ -621,19 +618,12 @@ def register_device(
                 headers={"WWW-Authenticate": "Bearer"},
             )
 
-    profile = (
-        session.query(DeviceProfile)
-        .filter_by(device_uuid=uuid)
-        .one_or_none()
-    )
+    profile = session.query(DeviceProfile).filter_by(device_uuid=uuid).one_or_none()
 
     if profile is not None and profile.revoked:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=(
-                "This device has been deactivated. "
-                "Contact support."
-            ),
+            detail=("This device has been deactivated. Contact support."),
         )
 
     token_user_id = None
@@ -669,8 +659,7 @@ def register_device(
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail=(
-                    "Device is already registered. "
-                    "A valid device token is required."
+                    "Device is already registered. A valid device token is required."
                 ),
                 headers={"WWW-Authenticate": "Bearer"},
             )
@@ -713,10 +702,7 @@ def register_device(
         if user is None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=(
-                    "Device account is missing. "
-                    "Contact support."
-                ),
+                detail=("Device account is missing. Contact support."),
             )
 
         profile.last_seen_at = now
@@ -731,9 +717,7 @@ def register_device(
         if body.app_version is not None:
             profile.app_version = body.app_version
 
-    access_ttl = timedelta(
-        minutes=ENV.JWT_ACCESS_TTL_MINUTES
-    )
+    access_ttl = timedelta(minutes=ENV.JWT_ACCESS_TTL_MINUTES)
 
     access = create_access_token(
         subject=user.id,
@@ -744,15 +728,11 @@ def register_device(
         ttl=access_ttl,
     )
 
-    # Issue refresh token using existing infrastructure.
     raw_refresh = create_refresh_token(
         subject=user.id,
     )
 
-    refresh_expires_at = (
-        _utcnow_naive()
-        + timedelta(days=ENV.JWT_REFRESH_TTL_DAYS)
-    )
+    refresh_expires_at = _utcnow_naive() + timedelta(days=ENV.JWT_REFRESH_TTL_DAYS)
 
     RefreshTokenRepository(session).issue(
         user_id=user.id,

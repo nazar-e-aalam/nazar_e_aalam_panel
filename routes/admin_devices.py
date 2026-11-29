@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 from datetime import UTC, datetime
@@ -39,11 +38,7 @@ def get_device_platform_stats(
             func.lower(DeviceProfile.platform).label("platform"),
             func.count(DeviceProfile.id).label("count"),
         )
-        .filter(
-            func.lower(DeviceProfile.platform).in_(
-                ["android", "ios"]
-            )
-        )
+        .filter(func.lower(DeviceProfile.platform).in_(["android", "ios"]))
         .group_by(func.lower(DeviceProfile.platform))
         .all()
     )
@@ -92,10 +87,7 @@ def list_user_devices(
         .all()
     )
 
-    return [
-        DeviceOut.model_validate(profile)
-        for profile in profiles
-    ]
+    return [DeviceOut.model_validate(profile) for profile in profiles]
 
 
 @router.post(

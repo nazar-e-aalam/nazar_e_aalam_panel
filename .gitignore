@@ -8,3 +8,4 @@ data/
 backups/
 logs/
 sync_*.json
+*.pem

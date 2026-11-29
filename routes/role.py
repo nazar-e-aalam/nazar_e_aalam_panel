@@ -13,6 +13,12 @@ router = APIRouter(prefix="/roles", tags=["roles"])
 
 
 VALID_PERMISSIONS = {
+    "support:read",
+    "support:write",
+    "support:integration",
+    "support:close",
+    "support:labels",
+    "support:moderate",
     "duas:read",
     "duas:write",
     "dhikrs:read",

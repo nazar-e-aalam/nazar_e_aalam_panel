@@ -8,11 +8,10 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import inspect
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from config import ENV
-from database import init_db
 from logging_config import setup_logging
 from routes import (
     admin_backup_router,
@@ -22,11 +21,11 @@ from routes import (
     administrator_router,
     auth_router,
     c_dhikr_router,
-    masnoon_dua_router,
     dhikr_router,
     dua_router,
     hijri_router,
     location_router,
+    masnoon_dua_router,
     me_router,
     mosque_router,
     panel_config_router,
@@ -39,12 +38,8 @@ from routes import (
     wallpaper_router,
 )
 from seed import seed_default_roles, seed_initial_admin
-from tools.seed_masnoon_duas import (
-    initialize,
-    seed
-)
 from tools.seed_dhikr import seed as seed_dhikr
-from tools.seed_chapters import run as seed_chapters
+from tools.seed_masnoon_duas import initialize, seed
 
 logger = setup_logging()
 log = logger
@@ -64,13 +59,11 @@ async def lifespan(app: FastAPI):
     except Exception as e:  # noqa: BLE001
         log.warning(f"[seed] reciters failed: {e}")
 
-    seed_chapters()
-    
-    print('seeding masnoon dua')
+    print("seeding masnoon dua")
     initialize()
     seed()
 
-    print('seeding masnoon dhikr')
+    print("seeding masnoon dhikr")
     seed_dhikr(apply=True)
 
     try:
@@ -225,6 +218,9 @@ class _ErrorShield(BaseHTTPMiddleware):
 
 app.add_middleware(_ErrorShield)
 
+from routes.support import router as support_router
+
+app.include_router(support_router)
 app.include_router(panel_config_router)
 app.include_router(auth_router)
 app.include_router(me_router)
@@ -248,6 +244,24 @@ app.include_router(admin_dhikr_router)
 app.include_router(location_router)
 app.include_router(admin_invitations_router)
 
+
+class _PanelStatic(StaticFiles):
+    """Serve panel files; unknown extension-less paths (/panel/support/issue/1) get index.html."""
+
+    async def get_response(self, path, scope):
+        try:
+            resp = await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            if exc.status_code != 404:
+                raise
+            resp = None
+        if (resp is None or resp.status_code == 404) and "." not in Path(path).name:
+            return await super().get_response("index.html", scope)
+        if resp is None:
+            raise StarletteHTTPException(status_code=404)
+        return resp
+
+
 if ENV.is_debug():
     from routes.debug import router as debug_router
 
@@ -260,7 +274,7 @@ _FRONTEND = Path(__file__).resolve().parent / "panel"
 if _FRONTEND.is_dir():
     app.mount(
         "/panel",
-        StaticFiles(directory=str(_FRONTEND), html=True),
+        _PanelStatic(directory=str(_FRONTEND), html=True),
         name="panel",
     )
 

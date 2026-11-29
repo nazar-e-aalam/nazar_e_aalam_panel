@@ -12,6 +12,12 @@ SUPER_ADMIN_ALIAS = "super-admin"
 
 
 SUPER_ADMIN_PERMISSIONS = [
+    "support:read",
+    "support:write",
+    "support:integration",
+    "support:close",
+    "support:labels",
+    "support:moderate",
     "duas:read",
     "duas:write",
     "dhikrs:read",
@@ -119,6 +125,12 @@ def seed_default_roles() -> None:
     from database.models import Role
 
     SUPER_ADMIN_PERMS = [
+        "support:read",
+        "support:write",
+        "support:integration",
+        "support:close",
+        "support:labels",
+        "support:moderate",
         "duas:read",
         "duas:write",
         "dhikrs:read",

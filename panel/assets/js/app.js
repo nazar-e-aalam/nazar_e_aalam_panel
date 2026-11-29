@@ -350,9 +350,28 @@ const NAV = [
   ["Sync", "refresh", "sync:read"],
   ["Dhikr Campaigns", "check", "dhikr-campaigns:read"],
   ["Devices", "mobile", "devices:read"],
+  ["Support & Reliability", "shield", "support:read"],
   ["Settings", "set", "settings:read"],
 ];
 const isPage = (name) => NAV.some(([n]) => n === name);
+
+// ---- URL routing (History API) --------------------------------------------------
+// /<slug>[/<sub…>] under the panel prefix, e.g. /panel/support/issue/12
+const PAGE_SLUG = (name) =>
+  name === "Support & Reliability"
+    ? "support"
+    : name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const SLUG_PAGE = Object.fromEntries(NAV.map(([n]) => [PAGE_SLUG(n), n]));
+const urlBase = () => window.NEA_BASE || location.pathname.replace(/[^/]*$/, "");
+const pageUrl = (page) => urlBase() + PAGE_SLUG(page);
+
+function parseLocation() {
+  let path = location.pathname;
+  const base = urlBase();
+  if (path.startsWith(base)) path = path.slice(base.length);
+  const [slug, ...sub] = path.split("/").filter(Boolean);
+  return { page: SLUG_PAGE[slug] || null, sub, search: location.search };
+}
 const readPermission = (name) => NAV.find(([n]) => n === name)?.[2] || null;
 
 const state = {
@@ -445,7 +464,7 @@ function renderNav() {
       ([
         n,
         i,
-      ]) => `<a href="#${encodeURIComponent(n)}" class="${n === state.page ? "act" : ""}"
+      ]) => `<a href="${esc(pageUrl(n))}" class="${n === state.page ? "act" : ""}"
           ${n === state.page ? 'aria-current="page"' : ""} data-act="go" data-p="${esc(n)}">${ic(i)}${esc(n)}</a>`,
     )
     .join("");
@@ -493,9 +512,12 @@ function setMenu(on) {
 const loadingCard = () =>
   `<div class="card glass s12"><div class="empty">${ic("refresh")} Loading…</div></div>`;
 
-async function go(page) {
+// opts.history: "push" (default, user navigation) | "replace" | "none" (popstate)
+// opts.sub / opts.search: route remainder, used for deep links like /support/issue/12
+async function go(page, opts = {}) {
   if (!isPage(page)) page = "Dashboard";
   const token = ++state.navToken;
+  const prevPage = state.page;
   state.page = page;
 
   if (state.tick) {
@@ -521,8 +543,20 @@ async function go(page) {
   $("#pt").textContent = page;
   document.title = `${page} · Nazar-e-Aalam Admin`;
   try {
-    history.replaceState(null, "", "#" + encodeURIComponent(page));
+    const mode = opts.history || (page === prevPage ? "replace" : "push");
+    if (mode !== "none") {
+      const url =
+        pageUrl(page) +
+        (opts.sub && opts.sub.length ? "/" + opts.sub.map(encodeURIComponent).join("/") : "") +
+        (opts.search || "");
+      if (url !== location.pathname + location.search) {
+        history[mode === "replace" ? "replaceState" : "pushState"](null, "", url);
+      }
+    }
   } catch {}
+  if (page === "Support & Reliability" && opts.sub && window.NazarSupport?.applyRoute) {
+    window.NazarSupport.applyRoute(opts.sub, opts.search);
+  }
   renderNav();
   if (isMobile()) setMenu(false);
 
@@ -535,6 +569,7 @@ async function go(page) {
     enhanceAllSelects(container);
 
     if (page === "Dashboard") startDashboard();
+    else if (page === "Support & Reliability") initSupportPage();
     else if (page === "Uploads") initUploadsPage();
     else if (page === "Sync") syncStartPolling();
   } catch (e) {
@@ -3536,6 +3571,7 @@ const PAGE_RENDERERS = {
   Sync: syncPage,
   "Dhikr Campaigns": dhikrCampaignsPage,
   Devices: devicesPage,
+  "Support & Reliability": supportPage,
   Settings: settingsPage,
 };
 
@@ -4067,7 +4103,10 @@ document.addEventListener("click", async (e) => {
   if (!el || el.disabled) return;
   const action = ACTIONS[el.dataset.act];
   if (!action) return;
-  if (el.tagName === "A") e.preventDefault();
+  if (el.tagName === "A") {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; // open in new tab/window
+    e.preventDefault();
+  }
 
   try {
     await action(el, e);
@@ -4481,8 +4520,9 @@ async function init() {
     renderNav();
 
     setBoot("Rendering…");
-    const hash = decodeURIComponent(location.hash.slice(1));
-    await go(isPage(hash) ? hash : "Dashboard");
+    const route = resolveInitialRoute();
+    await go(route.page, { history: "replace", sub: route.sub, search: route.search });
+    routerReady = true;
 
     setBoot("Finishing up…");
     if (state.dashboardReady) {
@@ -4506,6 +4546,43 @@ async function init() {
     toast(err.message || "Initialization failed", true);
   }
 }
+
+// Deep link recovery (see 404.html) + legacy "#Page Name" links
+function resolveInitialRoute() {
+  try {
+    const deep = sessionStorage.getItem("nea:deep");
+    sessionStorage.removeItem("nea:deep");
+    if (deep) {
+      const u = new URL(deep, location.origin);
+      if (u.origin === location.origin && u.pathname.startsWith(urlBase())) {
+        history.replaceState(null, "", u.pathname + u.search);
+      }
+    }
+  } catch {}
+  const r = parseLocation();
+  if (r.page) return r;
+  const legacy = decodeURIComponent(location.hash.slice(1));
+  return { page: isPage(legacy) ? legacy : "Dashboard", sub: [], search: "" };
+}
+
+let routerReady = false;
+window.addEventListener("popstate", () => {
+  if (!routerReady) return;
+  const r = parseLocation();
+  const page = r.page || "Dashboard";
+  const NSup = window.NazarSupport;
+  if (
+    page === "Support & Reliability" &&
+    state.page === page &&
+    document.getElementById("sr-shell") &&
+    NSup?.applyRoute
+  ) {
+    NSup.applyRoute(r.sub, r.search);
+    NSup.renderWorkspace({ urlMode: "none" });
+    return;
+  }
+  go(page, { history: "none", sub: r.sub, search: r.search });
+});
 
 init();
 
