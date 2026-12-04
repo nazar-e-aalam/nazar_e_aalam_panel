@@ -1,11 +1,6 @@
 /* Nazar-e-Aalam — admin panel */
 "use strict";
 
-// Auth guard — must run first
-if (!api.isAuthenticated()) {
-  api.redirectLogin();
-  throw new Error("REDIRECT");
-}
 
 // ============================================================================
 // Helpers
@@ -350,6 +345,8 @@ const NAV = [
   ["Sync", "refresh", "sync:read"],
   ["Dhikr Campaigns", "check", "dhikr-campaigns:read"],
   ["Devices", "mobile", "devices:read"],
+  ["Audit Logs", "book", "audit:read"],
+  ["Database", "globe", "mysql:read"],
   ["Support & Reliability", "shield", "support:read"],
   ["Settings", "set", "settings:read"],
 ];
@@ -572,6 +569,7 @@ async function go(page, opts = {}) {
     else if (page === "Support & Reliability") initSupportPage();
     else if (page === "Uploads") initUploadsPage();
     else if (page === "Sync") syncStartPolling();
+    if (NEA_EXT.init[page]) NEA_EXT.init[page](container);
   } catch (e) {
     if (token !== state.navToken) return;
     container.innerHTML = `<div class="card glass s12">
@@ -608,7 +606,7 @@ async function platformCard() {
   const android = data.android;
   const ios = data.ios;
   const total = android + ios;
-  const aPct = Math.round((android / total) * 100);
+  const aPct = total ? Math.round((android / total) * 100) : 0;
   const iPct = 100 - aPct;
   const iRot = -90 + aPct * 3.6;
 
@@ -4092,6 +4090,10 @@ async function setSubmissionStatus(id, status) {
   toast(`Marked as ${status}`);
   await go("Dhikr Campaigns");
 }
+
+// Extension pages (assets/js/ext/*.js): override/add page renderers, actions and post-render hooks.
+Object.assign(PAGE_RENDERERS, NEA_EXT.pages);
+Object.assign(ACTIONS, NEA_EXT.actions);
 
 document.addEventListener("click", async (e) => {
   if (e.target.id === "modal") return closeModal();

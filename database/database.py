@@ -86,12 +86,12 @@ class Database:
 
     def create_all(self) -> None:
 
-        from database import models  # noqa: F401
+        from database import models, support  # noqa: F401
 
         Base.metadata.create_all(bind=self.engine)
 
     def drop_all(self) -> None:
-        from database import models  # noqa: F401
+        from database import models, support  # noqa: F401
 
         Base.metadata.drop_all(bind=self.engine)
 

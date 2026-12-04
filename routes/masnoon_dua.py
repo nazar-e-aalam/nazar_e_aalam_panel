@@ -15,7 +15,7 @@ from schemas.masnoon_dua import (
     MasnoonCreate,
     MasnoonRead,
 )
-from tools.seed_masnoon_duas import run
+from services.seeding import Ctx, _masnoon
 
 router = APIRouter(tags=["masnoon-duas"])
 read = Depends(require_permission("duas:read"))
@@ -162,9 +162,13 @@ def update_dua(id: int, body: MasnoonBody, session: Session = Depends(db.get_db)
 
 @router.post("/admin/masnoon/seed/preview", dependencies=[write])
 def preview(session: Session = Depends(db.get_db)):
-    return run(session, preview=True)
+    rep = _masnoon(Ctx(session=session, dry_run=True))
+    session.rollback()
+    return rep.asdict()
 
 
 @router.post("/admin/masnoon/seed/apply", dependencies=[write])
 def apply(session: Session = Depends(db.get_db)):
-    return run(session)
+    rep = _masnoon(Ctx(session=session))
+    session.commit()
+    return rep.asdict()

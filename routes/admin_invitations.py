@@ -105,6 +105,9 @@ def create_invitation(
     role = None
     if body.role_id is not None:
         role = session.get(Role, body.role_id)
+        if role is not None:
+            from security import guards
+            guards.forbid_escalation(current, set(role.permissions_json or []))
         if role is None:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Role not found")
 

@@ -7,53 +7,16 @@ from sqlalchemy.orm import Session
 from database import db
 from database.models import Role, User
 from dependencies.auth import require_permission
+from security import guards
+from security.permissions import PERMISSIONS
+from services import audit
+from services.errors import ApiError
 from schemas.role import RoleCreate, RoleRead, RoleUpdate
 
 router = APIRouter(prefix="/roles", tags=["roles"])
 
 
-VALID_PERMISSIONS = {
-    "support:read",
-    "support:write",
-    "support:integration",
-    "support:close",
-    "support:labels",
-    "support:moderate",
-    "duas:read",
-    "duas:write",
-    "dhikrs:read",
-    "dhikrs:write",
-    "sifat:read",
-    "sifat:write",
-    "wallpapers:read",
-    "wallpapers:write",
-    "reciters:read",
-    "reciters:write",
-    "chapters:read",
-    "chapters:write",
-    "administrators:read",
-    "administrators:write",
-    "invitations:read",
-    "invitations:write",
-    "roles:read",
-    "roles:write",
-    "devices:read",
-    "devices:write",
-    "prayer-times:read",
-    "prayer-times:write",
-    "hijri:read",
-    "hijri:write",
-    "dhikr-campaigns:read",
-    "dhikr-campaigns:write",
-    "settings:read",
-    "settings:write",
-    "backup:read",
-    "backup:write",
-    "sync:read",
-    "sync:write",
-    "uploads:read",
-    "uploads:write",
-}
+VALID_PERMISSIONS = set(PERMISSIONS)
 
 
 def _serialize(role: Role, user_count: int) -> RoleRead:
@@ -98,7 +61,7 @@ def list_roles(
 def create_role(
     body: RoleCreate,
     session: Session = Depends(db.get_db),
-    _: User = Depends(require_permission("roles:write")),
+    actor: User = Depends(require_permission("roles:write")),
 ):
     dup = session.execute(
         select(Role).where(Role.name == body.name.strip())
@@ -107,6 +70,7 @@ def create_role(
         raise HTTPException(status.HTTP_409_CONFLICT, "Role name already in use")
 
     perms = _validate_permissions(body.permissions)
+    guards.forbid_escalation(actor, set(perms))
     role = Role(
         name=body.name.strip(),
         description=(body.description or "").strip() or None,
@@ -117,6 +81,8 @@ def create_role(
     session.add(role)
     session.commit()
     session.refresh(role)
+    audit.record("role.created", actor=actor, resource_type="role", resource_id=role.id,
+                 context={"name": role.name, "permissions": perms})
     return _serialize(role, 0)
 
 
@@ -125,13 +91,22 @@ def update_role(
     role_id: int,
     body: RoleUpdate,
     session: Session = Depends(db.get_db),
-    _: User = Depends(require_permission("roles:write")),
+    actor: User = Depends(require_permission("roles:write")),
 ):
     role = session.get(Role, role_id)
     if role is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Role not found")
 
     data = body.model_dump(exclude_unset=True)
+    before = {"name": role.name, "permissions": sorted(role.permissions_json or []), "is_admin": role.is_admin}
+    if "permissions" in data and data["permissions"] is not None:
+        new_perms = set(_validate_permissions(data["permissions"]))
+        old_perms = set(role.permissions_json or [])
+        if not guards.is_super(actor):
+            if role in actor.roles:
+                raise ApiError(403, "privilege_escalation", "You cannot change a role assigned to yourself.")
+            guards.forbid_escalation(actor, new_perms - old_perms)
+        guards.ensure_super_admin_remains(session, override_role_perms={role.id: new_perms})
 
     if "name" in data and data["name"] is not None:
         new_name = data["name"].strip()
@@ -155,6 +130,8 @@ def update_role(
 
     session.commit()
     session.refresh(role)
+    after = {"name": role.name, "permissions": sorted(role.permissions_json or []), "is_admin": role.is_admin}
+    audit.record("role.updated", actor=actor, resource_type="role", resource_id=role.id, changes=audit.diff(before, after))
     return _serialize(role, len(role.users))
 
 
@@ -162,17 +139,22 @@ def update_role(
 def delete_role(
     role_id: int,
     session: Session = Depends(db.get_db),
-    _: User = Depends(require_permission("roles:write")),
+    actor: User = Depends(require_permission("roles:write")),
 ):
     role = session.get(Role, role_id)
     if role is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Role not found")
+    if guards.role_is_super(role):
+        guards.ensure_super_admin_remains(session, override_role_perms={role.id: set()})
     if role.is_default:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Cannot delete default role")
     for u in list(role.users):
         u.roles.remove(role)
+    name = role.name
     session.delete(role)
     session.commit()
+    audit.record("role.deleted", actor=actor, resource_type="role", resource_id=role_id, severity="warning",
+                 context={"name": name})
 
 
 @router.get("/permissions/catalog")

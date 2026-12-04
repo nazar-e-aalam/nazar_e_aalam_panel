@@ -37,9 +37,13 @@ from routes import (
     sync_router,
     wallpaper_router,
 )
-from seed import seed_default_roles, seed_initial_admin
-from tools.seed_dhikr import seed as seed_dhikr
-from tools.seed_masnoon_duas import initialize, seed
+from routes.admin_audit import router as admin_audit_router
+from routes.admin_devices import compat as admin_devices_compat_router
+from routes.admin_maintenance import router as admin_maintenance_router, seed_router as admin_seed_router
+from routes.admin_mysql import router as admin_mysql_router
+from routes.device_auth import router as device_auth_router
+from services import audit as audit_service, netutil
+from services.errors import ApiError
 
 logger = setup_logging()
 log = logger
@@ -47,24 +51,34 @@ log = logger
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    seed_initial_admin()
-    seed_default_roles()
+    problems = ENV.validate()
+    if problems:
+        for p in problems:
+            log.error("[config] %s", p)
+        raise RuntimeError("Refusing to start with unsafe configuration: " + "; ".join(problems))
 
+    # Tables + idempotent bootstrap. Only MISSING rows are inserted: admin-edited content is never
+    # overwritten (use `python seed.py --overwrite` or Maintenance -> reset & reseed for that).
     try:
-        from tools.seed_reciters import run as seed_reciters
+        from services import seeding
 
-        seed_reciters()
-    except SystemExit as e:
-        log.warning(f"[seed] reciters skipped: {e}")
-    except Exception as e:  # noqa: BLE001
-        log.warning(f"[seed] reciters failed: {e}")
+        keys = ["roles", "admin", "settings"]
+        if ENV.AUTO_SEED_CONTENT_ON_STARTUP:
+            keys = None
+        rep = seeding.run_seed(keys)
+        if rep.get("generated_admin_password"):
+            log.warning("[seed] bootstrap administrator created; password printed once below")
+            print("\n  Bootstrap admin password (shown once): %s\n" % rep["generated_admin_password"])
+        if not rep["ok"]:
+            log.error("[seed] some datasets failed: %s", [d for d in rep["datasets"] if d["failed"]])
+    except Exception:  # noqa: BLE001
+        log.exception("[seed] bootstrap seeding failed")
+    try:
+        from database import db as _db
 
-    print("seeding masnoon dua")
-    initialize()
-    seed()
-
-    print("seeding masnoon dhikr")
-    seed_dhikr(apply=True)
+        audit_service.install_append_only_triggers(_db.engine)
+    except Exception:  # noqa: BLE001
+        log.exception("[audit] could not install append-only triggers")
 
     try:
         from tools.ayah_sync_runner import recover_orphans
@@ -80,15 +94,6 @@ async def lifespan(app: FastAPI):
 
         chand.start()
         log.info("[chand] scheduler started")
-
-    if ENV.BACKUP_AUTO_ENABLED:
-        from tools import backup_scheduler
-
-        backup_scheduler.start()
-        log.info(
-            f"[backup-scheduler] daily at "
-            f"{ENV.BACKUP_AUTO_HOUR:02d}:{ENV.BACKUP_AUTO_MINUTE:02d} IST"
-        )
 
     if ENV.SYNC_QURAN_ON_STARTUP:
         from tools.sync_quran import run_all as quran_sync
@@ -138,9 +143,36 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=ENV.CORS_ORIGINS,
     allow_credentials=ENV.CORS_ALLOW_CREDENTIALS,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "X-Requested-With", "X-Request-ID", "X-App-Check"],
+    expose_headers=["X-Request-ID", "Content-Disposition"],
 )
+
+
+class _RequestContext(BaseHTTPMiddleware):
+    """Request id + trusted-proxy-aware client IP/UA, available to audit logging via contextvars."""
+
+    async def dispatch(self, request: Request, call_next):
+        rid = netutil.new_request_id()
+        t1 = netutil.request_id_var.set(rid)
+        t2 = netutil.client_ip_var.set(netutil.client_ip(request))
+        t3 = netutil.user_agent_var.set((request.headers.get("user-agent") or "")[:400])
+        request.state.request_id = rid
+        try:
+            response = await call_next(request)
+        finally:
+            netutil.request_id_var.reset(t1)
+            netutil.client_ip_var.reset(t2)
+            netutil.user_agent_var.reset(t3)
+        response.headers["X-Request-ID"] = rid
+        return response
+
+
+@app.exception_handler(ApiError)
+async def _api_error(request: Request, exc: ApiError):
+    body = exc.body()
+    body.setdefault("error", {})["request_id"] = getattr(request.state, "request_id", None)
+    return JSONResponse(body, status_code=exc.status_code, headers=exc.headers or None)
 
 
 class _DocsGuard(BaseHTTPMiddleware):
@@ -217,10 +249,14 @@ class _ErrorShield(BaseHTTPMiddleware):
 
 
 app.add_middleware(_ErrorShield)
+app.add_middleware(_RequestContext)
 
 from routes.support import router as support_router
 
 app.include_router(support_router)
+from routes.support_cleanup import router as support_cleanup_router
+
+app.include_router(support_cleanup_router)
 app.include_router(panel_config_router)
 app.include_router(auth_router)
 app.include_router(me_router)
@@ -243,6 +279,12 @@ app.include_router(c_dhikr_router)
 app.include_router(admin_dhikr_router)
 app.include_router(location_router)
 app.include_router(admin_invitations_router)
+app.include_router(device_auth_router)
+app.include_router(admin_devices_compat_router)
+app.include_router(admin_audit_router)
+app.include_router(admin_mysql_router)
+app.include_router(admin_maintenance_router)
+app.include_router(admin_seed_router)
 
 
 class _PanelStatic(StaticFiles):
@@ -260,13 +302,6 @@ class _PanelStatic(StaticFiles):
         if resp is None:
             raise StarletteHTTPException(status_code=404)
         return resp
-
-
-if ENV.is_debug():
-    from routes.debug import router as debug_router
-
-    app.include_router(debug_router)
-    log.info("[/debug] dev-only introspection routes enabled")
 
 
 _FRONTEND = Path(__file__).resolve().parent / "panel"

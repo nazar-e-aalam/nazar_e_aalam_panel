@@ -97,6 +97,9 @@ class MemoryCache(CacheBackend):
             return max(0, int(entry[1] - time.time()))
 
 
+_incr_lock = threading.Lock()
+
+
 class Cache:
     """High-level cache API on top of a backend."""
 
@@ -137,15 +140,16 @@ class Cache:
         - Key missing → created with `amount` and `ttl` (if given).
         - Key present → incremented; existing TTL is preserved.
         """
-        current = self._backend.get(key)
-        if current is None:
-            new_value = amount
-            self._backend.set(key, new_value, ttl if ttl and ttl > 0 else None)
-        else:
-            new_value = int(current) + amount
-            remaining = self._backend.ttl(key)
-            self._backend.set(key, new_value, remaining if remaining > 0 else None)
-        return new_value
+        with _incr_lock:  # get+set must be atomic or concurrent hits undercount
+            current = self._backend.get(key)
+            if current is None:
+                new_value = amount
+                self._backend.set(key, new_value, ttl if ttl and ttl > 0 else None)
+            else:
+                new_value = int(current) + amount
+                remaining = self._backend.ttl(key)
+                self._backend.set(key, new_value, remaining if remaining > 0 else None)
+            return new_value
 
     def get_or_set(
         self,

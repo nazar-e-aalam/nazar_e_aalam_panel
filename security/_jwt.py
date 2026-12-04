@@ -12,10 +12,15 @@ from config import ENV
 class TokenType:
     ACCESS = "access"
     REFRESH = "refresh"
+    DEVICE_ACCESS = "device_access"
 
 
 class TokenError(Exception):
     """Raised when a JWT is invalid, expired, or of the wrong type."""
+
+    def __init__(self, message: str, *, expired: bool = False) -> None:
+        super().__init__(message)
+        self.expired = expired
 
 
 def _now() -> datetime:
@@ -37,22 +42,33 @@ def _encode(payload: dict[str, Any], ttl: timedelta, token_type: str) -> str:
 def create_access_token(
     subject: int, extra: dict[str, Any] | None = None, *, ttl: timedelta | None = None
 ) -> str:
-    payload = {
-        "sub": str(subject),
-        "jti": secrets.token_urlsafe(16),
-        **(extra or {}),
-    }
+    payload = {"sub": str(subject), "jti": secrets.token_urlsafe(16), **(extra or {})}
     return _encode(
-        payload,
-        ttl or timedelta(minutes=ENV.JWT_ACCESS_TTL_MINUTES),
-        TokenType.ACCESS,
+        payload, ttl or timedelta(minutes=ENV.JWT_ACCESS_TTL_MINUTES), TokenType.ACCESS
     )
 
 
-def create_refresh_token(subject: int) -> str:
+def create_device_access_token(
+    *, user_id: int, device_id: int, family_id: str, ttl: timedelta | None = None
+) -> str:
+    """Short-lived bearer for the mobile app. `did`/`fid` are re-checked in the DB on every call."""
     return _encode(
-        {"sub": str(subject), "jti": secrets.token_urlsafe(16)},
-        timedelta(days=ENV.JWT_REFRESH_TTL_DAYS),
+        {
+            "sub": str(user_id),
+            "did": device_id,
+            "fid": family_id,
+            "jti": secrets.token_urlsafe(16),
+        },
+        ttl or timedelta(minutes=ENV.DEVICE_ACCESS_TTL_MINUTES),
+        TokenType.DEVICE_ACCESS,
+    )
+
+
+def create_refresh_token(subject: int, *, ttl_days: int | None = None) -> str:
+    """Opaque-to-client refresh token. Only its SHA-256 is stored server-side."""
+    return _encode(
+        {"sub": str(subject), "jti": secrets.token_urlsafe(24)},
+        timedelta(days=ttl_days or ENV.JWT_REFRESH_TTL_DAYS),
         TokenType.REFRESH,
     )
 
@@ -68,7 +84,7 @@ def decode_token(token: str, expected_type: str | None = None) -> dict[str, Any]
             options={"require": ["exp", "iat", "iss", "sub"]},
         )
     except jwt.ExpiredSignatureError as exc:
-        raise TokenError("Token has expired") from exc
+        raise TokenError("Token has expired", expired=True) from exc
     except jwt.InvalidTokenError as exc:
         raise TokenError(f"Invalid token: {exc}") from exc
 
@@ -78,32 +94,16 @@ def decode_token(token: str, expected_type: str | None = None) -> dict[str, Any]
 
 
 def create_otp_challenge_token(subject: int, *, ttl_minutes: int = 5) -> str:
-    """
-    Short-lived token proving the password step succeeded.
-
-    Cannot be used as an access token — two independent guards prevent it:
-      1. Its `type` claim is "otp_challenge" (not "access"), so
-         decode_token(expected_type=ACCESS) rejects it.
-      2. Its `purpose` claim is "otp_challenge", so get_current_user
-         rejects it even if the type check were loosened.
-    """
-    payload = {
-        "sub": str(subject),
-        "jti": secrets.token_urlsafe(16),
-        "purpose": "otp_challenge",
-    }
+    """Short-lived proof that the password step succeeded. Can never act as an access token
+    (its `type` is "otp_challenge")."""
     return _encode(
-        payload,
+        {"sub": str(subject), "jti": secrets.token_urlsafe(16), "purpose": "otp_challenge"},
         timedelta(minutes=ttl_minutes),
         "otp_challenge",
     )
 
 
 def decode_otp_challenge_token(token: str) -> dict:
-    """
-    Strictly decode an OTP challenge token. Raises TokenError on any issue
-    (expired, wrong type, wrong purpose, tampered).
-    """
     claims = decode_token(token, expected_type="otp_challenge")
     if claims.get("purpose") != "otp_challenge":
         raise TokenError("Not an OTP challenge token")

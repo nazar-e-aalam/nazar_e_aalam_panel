@@ -1,0 +1,105 @@
+/* Extension pages: Devices, Audit, Database, Backups, destructive dialog. Uses the panel's existing tokens. */
+.eh-act{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.mut{color:var(--mut);font-size:12px}
+.grow{flex:1 1 220px}
+.sub{display:block;color:var(--mut);font-size:11px;margin-top:2px;font-weight:500}
+.sub-h{font-size:13px;margin:18px 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.bad{color:var(--bad)}
+
+/* stat tiles */
+.xstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:4px 0 18px}
+.xs{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.xs span{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.xs b{font-size:22px;line-height:1.15;font-variant-numeric:tabular-nums;word-break:break-word}
+.xs small{font-size:11px;color:var(--mut)}
+
+/* filter bar */
+.fbar{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:0 0 14px}
+.fl{display:flex;flex-direction:column;gap:4px;min-width:130px}
+.fl span{font-size:11px;font-weight:700;color:var(--mut)}
+.fl .in{min-height:38px}
+.fbar .btn,.fbar .b2,.fbar .b3{min-height:38px}
+
+/* lists + tables */
+.listbox{min-height:120px;transition:opacity .15s}
+.listbox.busy{opacity:.55;pointer-events:none}
+.dtab tr.clk{cursor:pointer}
+.dtab tr.clk:focus-visible{outline:2px solid var(--or);outline-offset:-2px}
+.dtab td small.sub{white-space:nowrap}
+.dtab th .th{all:unset;cursor:pointer;font-weight:700;font-size:12px;color:var(--mut)}
+.dtab th .th:hover{color:var(--ink)}
+.dtab td.cell{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+.dtab .ck{width:34px;padding-inline-end:0}
+.nul{color:var(--mut);font-style:italic;font-size:11px}
+.pg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 4px 0;flex-wrap:wrap}
+.pg span{display:flex;align-items:center;gap:10px}
+.pg small{color:var(--mut)}
+.li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;flex-wrap:wrap}
+.li span{color:var(--mut);font-size:12px}
+.ul{margin:0;padding-inline-start:18px;font-size:13px;line-height:1.8}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.crumb{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.crumb h4{font-size:18px}
+details{margin-top:16px}summary{cursor:pointer;font-weight:700;font-size:13px;padding:6px 0}
+pre.code,textarea.code{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(43,22,8,.05);padding:12px;border-radius:12px;overflow:auto;max-height:260px;white-space:pre-wrap;word-break:break-word}
+
+/* loading skeleton */
+.sk{display:grid;gap:10px;padding:6px 0}
+.sk i{height:38px;border-radius:12px;background:linear-gradient(90deg,rgba(130,60,10,.07),rgba(130,60,10,.14),rgba(130,60,10,.07));background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sk i{animation:none}}
+
+/* notes + health */
+.note{padding:10px 14px;border-radius:12px;font-size:13px;margin:10px 0;background:rgba(255,122,26,.1);border:1px solid rgba(255,122,26,.25)}
+.note.ok{background:rgba(22,163,74,.1);border-color:rgba(22,163,74,.3)}
+.note.bad{background:rgba(194,49,11,.1);border-color:rgba(194,49,11,.3);color:var(--bad)}
+.health{display:flex;gap:12px;align-items:center;padding:12px 16px;border-radius:14px;margin-bottom:14px;border:1px solid var(--line);background:rgba(255,255,255,.5);font-size:13px;flex-wrap:wrap}
+.health.ok{border-color:rgba(22,163,74,.35)}.health.bad{border-color:rgba(194,49,11,.4)}.health.warn{border-color:rgba(255,122,26,.45)}
+
+/* tabs inside pages */
+.dbtabs{margin:0 0 16px}
+.dd-tabs{margin:14px 0}
+.dd-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dd-foot{flex-wrap:wrap;gap:8px}
+.dbbody{min-height:160px}
+
+/* job progress */
+.job{margin:10px 0}
+.bar{height:8px;border-radius:99px;background:rgba(130,60,10,.12);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--grad);transition:width .4s}
+.job small{color:var(--mut)}
+
+/* maintenance operation cards */
+.ops{display:grid;gap:10px}
+.op{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.5);flex-wrap:wrap}
+.op.d{border-color:rgba(194,49,11,.25)}
+.op>div{flex:1 1 260px;display:flex;flex-direction:column;gap:3px}
+.op small{color:var(--mut);font-size:12px}
+
+/* record editor */
+.rfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.rf{display:flex;flex-direction:column;gap:4px}
+.rf.full{grid-column:1/-1}
+.rf label{font-size:12px;font-weight:700}.rf label small{color:var(--mut);font-weight:500}
+.rf .nl{font-weight:500;color:var(--mut);display:flex;gap:6px;align-items:center}
+.sched .sw{display:flex;gap:10px;align-items:center;font-weight:700;margin-bottom:12px}
+.md .li2{display:flex;gap:10px;margin:8px 0;font-size:13px;line-height:1.55}
+.md .li2 i{flex:0 0 22px;height:22px;border-radius:50%;background:var(--grad);color:#fff;font:700 11px/22px Manrope,sans-serif;text-align:center;font-style:normal}
+
+/* destructive dialog */
+.dzx{display:flex;flex-direction:column;gap:10px}
+.dzx label{font-size:13px;font-weight:700}
+.dzx .note.warn{margin:0}
+.b3.warn{color:var(--bad)}
+
+/* responsive */
+@media (max-width:700px){
+  .fbar>*{flex:1 1 100%}
+  .xstats{grid-template-columns:repeat(2,1fr)}
+  .xs b{font-size:18px}
+  .op>button{width:100%}
+}
+
+.fbar .btn,.fbar .b2{width:auto;flex:0 0 auto}
+.dbtabs{overflow-x:auto;flex-wrap:nowrap}.dbtabs button{white-space:nowrap}
+.dd{padding:6px 24px 10px}

@@ -127,6 +127,7 @@ class ENV:
     QURAN_MAX_GB: float
     QURAN_MAX_PER_RECITER_GB: float
     SYNC_QURAN_ON_STARTUP: bool
+    AUTO_SEED_CONTENT_ON_STARTUP: bool
     CHAND_SCHEDULER_ENABLED: bool
 
     R2_BACKUP_BUCKET: str
@@ -137,7 +138,6 @@ class ENV:
     BACKUP_AUTO_HOUR: int
     BACKUP_AUTO_MINUTE: int
 
-    LOG_LEVEL: str
     LOG_RETENTION_DAYS: int
 
     MAINTENANCE_MODE: bool
@@ -157,6 +157,43 @@ class ENV:
     SMTP_FROM: str
     SMTP_FROM_NAME: str
     SMTP_TLS: bool
+
+    # --- Firebase / attestation / FCM -------------------------------------
+    FIREBASE_PROJECT_ID: str
+    FIREBASE_PROJECT_NUMBER: str
+    FIREBASE_CREDENTIALS_FILE: str
+    ANDROID_PACKAGE_NAME: str
+    IOS_BUNDLE_ID: str
+    FIREBASE_IOS_APP_ID: str
+    PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE: str
+    PLAY_INTEGRITY_ENFORCE: bool
+    PLAY_STORE_CERT_SHA256: str
+    GITHUB_APK_CERT_SHA256: str
+    DEV_CERT_SHA256: str
+    ALLOWED_RELEASE_CHANNELS: list[str]
+    IOS_APP_CHECK_ENFORCE: bool
+    INTEGRITY_CHALLENGE_TTL_SECONDS: int
+    INTEGRITY_REFRESH_DAYS: int
+    DEVICE_REFRESH_TTL_DAYS: int
+    DEVICE_ACCESS_TTL_MINUTES: int
+    TRUSTED_PROXIES: list[str]
+    DEVICE_REGISTER_RATE_LIMIT: int
+    GEOIP_DB_PATH: str
+
+    # --- Destructive operations / audit / backup ---------------------------
+    ENABLE_DEV_FULL_RESET: bool
+    DESTRUCTIVE_REAUTH_MINUTES: int
+    OTP_TTL_SECONDS: int
+    OTP_MAX_ATTEMPTS: int
+    OTP_RESEND_COOLDOWN_SECONDS: int
+    BACKUP_PREFIX: str
+    BACKUP_ENCRYPTION_KEY: str
+    BACKUP_RETENTION_COUNT: int
+    BACKUP_TIMEZONE: str
+    BACKUP_MAX_UPLOAD_MB: int
+    BACKUP_MAX_UNCOMPRESSED_MB: int
+    BACKUP_LOCAL_DIR: str
+    AUDIT_RETENTION_DAYS: int
 
     @classmethod
     def reload(cls) -> None:
@@ -207,6 +244,7 @@ class ENV:
             "QURAN_MAX_GB": get_env_float("QURAN_MAX_GB", 9.0),
             "QURAN_MAX_PER_RECITER_GB": get_env_float("QURAN_MAX_PER_RECITER_GB", 2.0),
             "SYNC_QURAN_ON_STARTUP": get_env_bool("SYNC_QURAN_ON_STARTUP", False),
+            "AUTO_SEED_CONTENT_ON_STARTUP": get_env_bool("AUTO_SEED_CONTENT_ON_STARTUP", True),
             "CHAND_SCHEDULER_ENABLED": get_env_bool("CHAND_SCHEDULER_ENABLED", False),
             "R2_BACKUP_BUCKET": get_env("R2_BACKUP_BUCKET", ""),
             "R2_BACKUP_ACCESS_KEY_ID": get_env("R2_BACKUP_ACCESS_KEY_ID", ""),
@@ -214,7 +252,6 @@ class ENV:
             "BACKUP_AUTO_ENABLED": get_env_bool("BACKUP_AUTO_ENABLED", True),
             "BACKUP_AUTO_HOUR": get_env_int("BACKUP_AUTO_HOUR", 3),
             "BACKUP_AUTO_MINUTE": get_env_int("BACKUP_AUTO_MINUTE", 0),
-            "LOG_LEVEL": get_env("LOG_LEVEL", "INFO"),
             "LOG_RETENTION_DAYS": get_env_int("LOG_RETENTION_DAYS", 30),
             "MAINTENANCE_MODE": get_env_bool("MAINTENANCE_MODE", False),
             "MAINTENANCE_MESSAGE": get_env("MAINTENANCE_MESSAGE", ""),
@@ -229,9 +266,72 @@ class ENV:
             "SMTP_FROM": get_env("SMTP_FROM", ""),
             "SMTP_FROM_NAME": get_env("SMTP_FROM_NAME", "Nazar-e-Aalam"),
             "SMTP_TLS": get_env_bool("SMTP_TLS", True),
+            "FIREBASE_PROJECT_ID": get_env("FIREBASE_PROJECT_ID", ""),
+            "FIREBASE_PROJECT_NUMBER": get_env("FIREBASE_PROJECT_NUMBER", ""),
+            "FIREBASE_CREDENTIALS_FILE": get_env("FIREBASE_CREDENTIALS_FILE", ""),
+            "ANDROID_PACKAGE_NAME": get_env("ANDROID_PACKAGE_NAME", "com.fazilshah.nazareaalam"),
+            "IOS_BUNDLE_ID": get_env("IOS_BUNDLE_ID", "com.fazilshah.nazareaalam"),
+            "FIREBASE_IOS_APP_ID": get_env("FIREBASE_IOS_APP_ID", ""),
+            "PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE": get_env("PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE", ""),
+            "PLAY_INTEGRITY_ENFORCE": get_env_bool("PLAY_INTEGRITY_ENFORCE", True),
+            "PLAY_STORE_CERT_SHA256": get_env("PLAY_STORE_CERT_SHA256", ""),
+            "GITHUB_APK_CERT_SHA256": get_env("GITHUB_APK_CERT_SHA256", ""),
+            "DEV_CERT_SHA256": get_env("DEV_CERT_SHA256", ""),
+            "ALLOWED_RELEASE_CHANNELS": get_env_list(
+                "ALLOWED_RELEASE_CHANNELS", ["play_store", "github_apk", "app_store"]
+            ),
+            "IOS_APP_CHECK_ENFORCE": get_env_bool("IOS_APP_CHECK_ENFORCE", True),
+            "INTEGRITY_CHALLENGE_TTL_SECONDS": get_env_int("INTEGRITY_CHALLENGE_TTL_SECONDS", 300),
+            "INTEGRITY_REFRESH_DAYS": get_env_int("INTEGRITY_REFRESH_DAYS", 30),
+            "DEVICE_REFRESH_TTL_DAYS": get_env_int("DEVICE_REFRESH_TTL_DAYS", 1825),
+            "DEVICE_ACCESS_TTL_MINUTES": get_env_int("DEVICE_ACCESS_TTL_MINUTES", 15),
+            "TRUSTED_PROXIES": get_env_list("TRUSTED_PROXIES", ["127.0.0.1", "::1"]),
+            "GEOIP_DB_PATH": get_env("GEOIP_DB_PATH", ""),
+            "ENABLE_DEV_FULL_RESET": get_env_bool("ENABLE_DEV_FULL_RESET", False),
+            "DESTRUCTIVE_REAUTH_MINUTES": get_env_int("DESTRUCTIVE_REAUTH_MINUTES", 10),
+            "OTP_TTL_SECONDS": get_env_int("OTP_TTL_SECONDS", 300),
+            "OTP_MAX_ATTEMPTS": get_env_int("OTP_MAX_ATTEMPTS", 3),
+            "OTP_RESEND_COOLDOWN_SECONDS": get_env_int("OTP_RESEND_COOLDOWN_SECONDS", 30),
+            "BACKUP_PREFIX": get_env("BACKUP_PREFIX", "backups/db/"),
+            "BACKUP_ENCRYPTION_KEY": get_env("BACKUP_ENCRYPTION_KEY", ""),
+            "BACKUP_RETENTION_COUNT": get_env_int("BACKUP_RETENTION_COUNT", 8),
+            "BACKUP_TIMEZONE": get_env("BACKUP_TIMEZONE", "Asia/Kolkata"),
+            "BACKUP_MAX_UPLOAD_MB": get_env_int("BACKUP_MAX_UPLOAD_MB", 512),
+            "BACKUP_MAX_UNCOMPRESSED_MB": get_env_int("BACKUP_MAX_UNCOMPRESSED_MB", 4096),
+            "BACKUP_LOCAL_DIR": get_env("BACKUP_LOCAL_DIR", "backups"),
+            "AUDIT_RETENTION_DAYS": get_env_int("AUDIT_RETENTION_DAYS", 730),
         }
         for name, value in values.items():
             setattr(cls, name, value)
+
+    @classmethod
+    def validate(cls) -> list[str]:
+        """Return a list of fatal configuration problems (empty when OK)."""
+        problems: list[str] = []
+        if cls.is_production():
+            if cls.JWT_SIGNING_KEY in ("", "change-me-in-production") or len(cls.JWT_SIGNING_KEY) < 32:
+                problems.append("JWT_SIGNING_KEY must be a random string of 32+ characters")
+            if cls.INITIAL_ADMIN_PASSWORD in ("", "admin123"):
+                problems.append("INITIAL_ADMIN_PASSWORD must not be the default")
+            if not cls.FIREBASE_PROJECT_ID:
+                problems.append("FIREBASE_PROJECT_ID is required")
+            if cls.ENABLE_DEV_FULL_RESET:
+                problems.append("ENABLE_DEV_FULL_RESET must be false")
+            if cls.PLAY_INTEGRITY_ENFORCE and not cls.PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE:
+                problems.append("PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE is required while PLAY_INTEGRITY_ENFORCE=true")
+            if not cls.PLAY_INTEGRITY_ENFORCE:
+                problems.append("PLAY_INTEGRITY_ENFORCE must be true in production")
+            if not cls.IOS_APP_CHECK_ENFORCE:
+                problems.append("IOS_APP_CHECK_ENFORCE must be true in production")
+            if "app_store" in cls.ALLOWED_RELEASE_CHANNELS and not (
+                cls.FIREBASE_PROJECT_NUMBER and cls.FIREBASE_IOS_APP_ID
+            ):
+                problems.append("FIREBASE_PROJECT_NUMBER and FIREBASE_IOS_APP_ID are required for the app_store channel")
+            if "dev" in cls.ALLOWED_RELEASE_CHANNELS:
+                problems.append("the 'dev' release channel must not be allowed in production")
+            if "*" in cls.CORS_ORIGINS:
+                problems.append("CORS_ORIGINS must not contain '*'")
+        return problems
 
     @classmethod
     def is_production(cls) -> bool:
@@ -270,6 +370,9 @@ class ENV:
             "JWT_SIGNING_KEY",
             "INITIAL_ADMIN_PASSWORD",
             "SMTP_PASSWORD",
+            "BACKUP_ENCRYPTION_KEY",
+            "R2_SECRET_ACCESS_KEY",
+            "R2_BACKUP_ACCESS_KEY",
         }
         out: dict[str, Any] = {}
         for name in cls.__annotations__:

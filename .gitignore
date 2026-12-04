@@ -1,4 +1,5 @@
-.en*
+.env*
+!.env.example
 .ruff_cache/
 .venv/
 __pycache__/
@@ -9,3 +10,4 @@ backups/
 logs/
 sync_*.json
 *.pem
+nazar*admin*.json

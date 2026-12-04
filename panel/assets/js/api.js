@@ -177,8 +177,15 @@ window.api = (() => {
       }
     }
     if (res.status === 401) {
-      redirectLogin();
-      throw new Error("unauthorized");
+      // "reauth_required" means the session is fine but the action needs a fresh sign-in.
+      let code = null;
+      try {
+        code = (await res.clone().json())?.error?.code || null;
+      } catch {}
+      if (code !== "reauth_required") {
+        redirectLogin();
+        throw new Error("unauthorized");
+      }
     }
     return res;
   }
@@ -187,9 +194,11 @@ window.api = (() => {
   async function asJson(res) {
     if (!res.ok) {
       let raw = null;
+      let errInfo = null;
       try {
         const d = await res.json();
         raw = d.detail || d.message || d;
+        errInfo = d && typeof d === "object" ? d.error || null : null;
       } catch {}
 
       let msg = `HTTP ${res.status}`;
@@ -214,7 +223,12 @@ window.api = (() => {
       }
 
       console.error("[api]", res.status, res.url, "→", raw);
-      throw new Error(String(msg));
+      const err = new Error(String(msg));
+      err.status = res.status;
+      err.code = errInfo?.code || null;
+      err.details = errInfo?.details || null;
+      err.retryable = !!errInfo?.retryable;
+      throw err;
     }
     if (res.status === 204) return null;
     const t = await res.text();
@@ -228,7 +242,28 @@ window.api = (() => {
     request(p, { ...o, method: "PATCH", body: b }).then(asJson);
   const put = (p, b, o) =>
     request(p, { ...o, method: "PUT", body: b }).then(asJson);
-  const del = (p, o) => request(p, { ...o, method: "DELETE" }).then(asJson);
+  const del = (p, b, o) =>
+    request(p, { ...o, method: "DELETE", body: b }).then(asJson);
+
+  // Authenticated file download (exports, backups): fetch with the bearer token, save as a Blob.
+  async function download(path, fallbackName = "download") {
+    const res = await request(path, { method: "GET", headers: { Accept: "*/*" } });
+    if (!res.ok) {
+      await asJson(res); // throws a structured error
+    }
+    const cd = res.headers.get("content-disposition") || "";
+    const m = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(cd);
+    const name = m ? decodeURIComponent(m[1]) : fallbackName;
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return name;
+  }
 
   // ---- login / logout ----------------------------------------------------
   async function login(email, password) {
@@ -450,6 +485,7 @@ window.api = (() => {
     patch,
     put,
     del,
+    download,
     verifyOtp, // ← new
     resendOtp, // ← new
     login,

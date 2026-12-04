@@ -1,0 +1,11 @@
+[Unit]
+Description=Nazar-e-Aalam scheduled database backup check
+After=network-online.target mysql.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/nazar-e-aalam
+EnvironmentFile=/opt/nazar-e-aalam/.env
+ExecStart=/opt/nazar-e-aalam/venv/bin/python -m tools.backup_scheduler run-if-due
+User=nazar
+Nice=10

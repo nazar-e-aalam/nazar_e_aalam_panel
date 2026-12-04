@@ -2,19 +2,22 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from database import db
 from database.models import Invitation, Role, User
-from dependencies.auth import require_permission
+from dependencies.auth import get_current_user, require_permission
 from schemas.administrator import (
     AdministratorCreate,
     AdministratorRead,
     AdministratorUpdate,
 )
 from schemas.common import Page
+from security import guards
+from services import audit
+from services.errors import ApiError
 
 router = APIRouter(prefix="/administrators", tags=["administrators"])
 
@@ -145,23 +148,38 @@ def update_administrator(
     if not data:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "No fields to update")
 
-    if body.role_ids is not None:
-        roles = (
-            session.execute(select(Role).where(Role.id.in_(body.role_ids)))
-            .scalars()
-            .all()
-        )
-        target.roles = list(roles)
-        data.pop("role_ids", None)
-
+    before = {"is_admin": target.is_admin, "roles": sorted(r.name for r in target.roles),
+              "first_name": target.first_name, "last_name": target.last_name}
     if data.get("is_admin") is False and target.id == current.id:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "You cannot demote yourself")
+
+    if body.role_ids is not None:
+        if target.id == current.id and not guards.is_super(current):
+            raise ApiError(403, "privilege_escalation", "You cannot change your own roles.")
+        roles = list(session.execute(select(Role).where(Role.id.in_(set(body.role_ids)))).scalars().all())
+        if len(roles) != len(set(body.role_ids)):
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Unknown role id")
+        guards.forbid_escalation(current, guards.perms_of_roles(roles))
+        if guards.is_super(target) and not guards.is_super_perms(guards.perms_of_roles(roles)):
+            guards.ensure_super_admin_remains(session, exclude_user_id=target.id)
+        target.roles = roles
+        data.pop("role_ids", None)
+
+    if data.get("is_admin") is False and guards.is_super(target):
+        guards.ensure_super_admin_remains(session, exclude_user_id=target.id)
+    if data.get("is_admin") is True and target.is_admin is False and not guards.is_super(current):
+        raise ApiError(403, "privilege_escalation", "Only a super administrator can re-enable administrators.")
 
     for field, value in data.items():
         setattr(target, field, value)
 
     session.commit()
     session.refresh(target)
+    after = {"is_admin": target.is_admin, "roles": sorted(r.name for r in target.roles),
+             "first_name": target.first_name, "last_name": target.last_name}
+    audit.record("admin.updated", actor=current, resource_type="administrator", resource_id=target.id,
+                 severity="warning" if before["roles"] != after["roles"] or before["is_admin"] != after["is_admin"] else "info",
+                 changes=audit.diff(before, after))
 
     pending = session.execute(
         select(Invitation).where(
@@ -187,5 +205,10 @@ def delete_administrator(
     if target is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Administrator not found")
 
+    if guards.is_super(target):
+        guards.ensure_super_admin_remains(session, exclude_user_id=target.id)
+    email = target.email
     session.delete(target)
     session.commit()
+    audit.record("admin.deleted", actor=current, resource_type="administrator", resource_id=admin_id,
+                 severity="critical", context={"email": email})

@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 from datetime import UTC, datetime, timedelta
@@ -50,6 +51,7 @@ try:
 except ImportError:  # pragma: no cover
     _app_cache = None
 
+log = logging.getLogger(__name__)
 router = APIRouter(tags=["Support"])
 read = Depends(require_permission("support:read"))
 write = Depends(require_permission("support:write"))
@@ -247,6 +249,16 @@ def listing(
     else:
         items = [data(t) for t in rows]
     return {"items": items, "total": total}
+
+
+def _push(t: Ticket, event: str) -> None:
+    """Best-effort device push; never blocks or fails the request."""
+    try:
+        from services import fcm_service
+
+        fcm_service.notify_support_event(t.user_id, t.id, event)
+    except Exception:  # noqa: BLE001
+        log.exception("support push failed")
 
 
 @router.post("/support/tickets", status_code=201)
@@ -597,6 +609,7 @@ def change(id: str, body: Status, _=close_perm, s: Session = Depends(db.get_db))
         github_reporter.invalidate_issue_caches()
     t.status = body.status
     s.commit()
+    _push(t, "status_changed")
     return data(t)
 
 
@@ -604,6 +617,7 @@ def change(id: str, body: Status, _=close_perm, s: Session = Depends(db.get_db))
 def admin_reply(id: str, body: Reply, _=write, s: Session = Depends(db.get_db)):
     t = lookup(s, id)
     result = reply(s, t, body, "admin")
+    _push(t, "admin_reply")
     s.add(
         SupportNotification(
             id=str(uuid4()),

@@ -1,244 +1,79 @@
+#!/usr/bin/env python3
+"""
+Unified database seeder.
+
+  python seed.py                       # seed everything that is missing (safe, idempotent)
+  python seed.py --dry-run             # show what would change; writes nothing
+  python seed.py --validate            # compare expected datasets with the database
+  python seed.py --only dhikrs         # one dataset (repeatable): roles admin settings reciters
+  python seed.py --only masnoon-duas   #   dhikrs masnoon-duas prayer-times
+  python seed.py --only prayer-times --year 2027
+  python seed.py --overwrite           # ALSO overwrite seeded rows (never done on startup)
+  python seed.py --list                # list datasets
+
+Normal runs never overwrite administrator-customised content.
+Exit status: 0 ok, 1 a dataset failed or validation found problems, 2 bad arguments.
+"""
+
 from __future__ import annotations
 
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+import argparse
+import json
+import sys
 
-from config import ENV
-from database import db
-from database.models import Role, User
-from security.passwords import hash_password
-
-SUPER_ADMIN_ALIAS = "super-admin"
+from services import seeding
 
 
-SUPER_ADMIN_PERMISSIONS = [
-    "support:read",
-    "support:write",
-    "support:integration",
-    "support:close",
-    "support:labels",
-    "support:moderate",
-    "duas:read",
-    "duas:write",
-    "dhikrs:read",
-    "dhikrs:write",
-    "sifat:read",
-    "sifat:write",
-    "wallpapers:read",
-    "wallpapers:write",
-    "reciters:read",
-    "reciters:write",
-    "chapters:read",
-    "chapters:write",
-    "administrators:read",
-    "administrators:write",
-    "invitations:read",
-    "invitations:write",
-    "roles:read",
-    "roles:write",
-    "devices:read",
-    "devices:write",
-    "prayer-times:read",
-    "prayer-times:write",
-    "hijri:read",
-    "hijri:write",
-    "dhikr-campaigns:read",
-    "dhikr-campaigns:write",
-    "settings:read",
-    "settings:write",
-    "backup:read",
-    "backup:write",
-    "sync:read",
-    "sync:write",
-    "uploads:read",
-    "uploads:write",
-]
+def _print_report(rep: dict) -> None:
+    w = max(len(d["key"]) for d in rep["datasets"])
+    print(f"\n{'DRY RUN — nothing was written' if rep['dry_run'] else 'Seed complete'}")
+    print(f"{'dataset'.ljust(w)}  created  updated  skipped  failed")
+    for d in rep["datasets"]:
+        print(f"{d['key'].ljust(w)}  {d['created']:>7}  {d['updated']:>7}  {d['skipped']:>7}  {d['failed']:>6}")
+        for n in d["notes"][:5]:
+            print(f"{' ' * w}    · {n}")
+        for e in d["errors"]:
+            print(f"{' ' * w}    ✗ {e}")
+    print(f"{'TOTAL'.ljust(w)}  {rep['created']:>7}  {rep['updated']:>7}  {rep['skipped']:>7}  {rep['failed']:>6}"
+          f"   ({rep['duration_ms']} ms)")
 
 
-def _get_or_create_super_admin_role(session) -> Role:
-    role = session.execute(
-        select(Role).where(Role.alias == SUPER_ADMIN_ALIAS)
-    ).scalar_one_or_none()
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--validate", action="store_true")
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--only", action="append", metavar="DATASET")
+    ap.add_argument("--overwrite", action="store_true", help="overwrite existing seeded rows (explicit opt-in)")
+    ap.add_argument("--year", type=int, help="year for --only prayer-times")
+    ap.add_argument("--json", action="store_true", help="machine-readable output")
+    args = ap.parse_args(argv)
 
-    if role is None:
-        role = Role(
-            name="Super Admin",
-            alias=SUPER_ADMIN_ALIAS,
-            description="Full access, can do everything",
-            is_admin=True,
-            is_default=False,
-            permissions_json=SUPER_ADMIN_PERMISSIONS,
-        )
-        session.add(role)
-        session.flush()
-        return role
-
-    if not role.permissions_json:
-        role.permissions_json = SUPER_ADMIN_PERMISSIONS
-    return role
-
-
-def seed_initial_admin() -> None:
-    """
-    Create the initial super admin from ENV.INITIAL_ADMIN_* if missing,
-    and ALWAYS ensure the account has the Super Admin role attached.
-
-    Idempotent and race-safe: if multiple gunicorn workers run this
-    simultaneously, exactly one INSERT wins and the rest are no-ops.
-    """
-    with db.session() as session:
-        super_admin_role = _get_or_create_super_admin_role(session)
-
-        email = ENV.INITIAL_ADMIN_EMAIL.lower().strip()
-        user = session.execute(
-            select(User).where(User.email == email)
-        ).scalar_one_or_none()
-
-        if user is None:
-            try:
-                user = User(
-                    email=email,
-                    password=hash_password(ENV.INITIAL_ADMIN_PASSWORD),
-                    first_name=ENV.INITIAL_ADMIN_FIRST_NAME or None,
-                    last_name=ENV.INITIAL_ADMIN_LAST_NAME or None,
-                    is_admin=True,
-                )
-                session.add(user)
-                session.flush()
-                print(f"[seed] Created initial admin: {email}")
-            except IntegrityError:
-                session.rollback()
-                print(f"[seed] Initial admin already exists (race): {email}")
-                return
-
-        role_aliases = {r.alias for r in user.roles}
-        if SUPER_ADMIN_ALIAS not in role_aliases:
-            user.roles.append(super_admin_role)
-            print(f"[seed] Attached Super Admin role to {email}")
-
-        if not user.is_admin:
-            user.is_admin = True
-            print(f"[seed] Promoted {email} to is_admin=True")
+    if args.list:
+        for d in seeding.dataset_catalog():
+            print(f"{d['key']:<14} expected={d['expected']!s:<5} present={d['present']!s:<5} {d['label']}")
+        return 0
+    if args.validate:
+        res = seeding.validate()
+        print(json.dumps(res, indent=2) if args.json else
+              "\n".join(f"{'OK ' if d['ok'] else 'BAD'} {d['key']}: {d['present']}/{d['expected']}" for d in res["datasets"])
+              + ("\n" + "\n".join(res["problems"]) if res["problems"] else ""))
+        return 0 if res["ok"] else 1
+    try:
+        rep = seeding.run_seed(args.only, dry_run=args.dry_run, overwrite=args.overwrite,
+                               options={"year": args.year}, progress=lambda k: print(f"→ {k}", file=sys.stderr))
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(rep, indent=2))
+    else:
+        _print_report(rep)
+        if rep.get("generated_admin_password"):
+            print("\nBootstrap administrator created with a GENERATED password (shown once):\n"
+                  f"  {rep['generated_admin_password']}\nChange it after first login, or set INITIAL_ADMIN_PASSWORD.")
+    return 0 if rep["ok"] else 1
 
 
-def seed_default_roles() -> None:
-    from database.models import Role
-
-    SUPER_ADMIN_PERMS = [
-        "support:read",
-        "support:write",
-        "support:integration",
-        "support:close",
-        "support:labels",
-        "support:moderate",
-        "duas:read",
-        "duas:write",
-        "dhikrs:read",
-        "dhikrs:write",
-        "sifat:read",
-        "sifat:write",
-        "wallpapers:read",
-        "wallpapers:write",
-        "reciters:read",
-        "reciters:write",
-        "chapters:read",
-        "chapters:write",
-        "administrators:read",
-        "administrators:write",
-        "invitations:read",
-        "invitations:write",
-        "roles:read",
-        "roles:write",
-        "devices:read",
-        "devices:write",
-        "prayer-times:read",
-        "prayer-times:write",
-        "hijri:read",
-        "hijri:write",
-        "dhikr-campaigns:read",
-        "dhikr-campaigns:write",
-        "settings:read",
-        "settings:write",
-        "backup:read",
-        "backup:write",
-        "sync:read",
-        "sync:write",
-        "uploads:read",
-        "uploads:write",
-    ]
-
-    ADMIN_PERMS = [
-        "duas:read",
-        "duas:write",
-        "dhikrs:read",
-        "dhikrs:write",
-        "sifat:read",
-        "sifat:write",
-        "wallpapers:read",
-        "wallpapers:write",
-        "reciters:read",
-        "reciters:write",
-        "chapters:read",
-        "chapters:write",
-        "prayer-times:read",
-        "dhikr-campaigns:read",
-        "dhikr-campaigns:write",
-        "uploads:read",
-        "uploads:write",
-    ]
-
-    EDITOR_PERMS = [
-        "duas:read",
-        "dhikrs:read",
-        "sifat:read",
-        "wallpapers:read",
-        "reciters:read",
-        "chapters:read",
-        "prayer-times:read",
-        "dhikr-campaigns:read",
-        "settings:read",
-    ]
-
-    defaults = [
-        {
-            "name": "Super Admin",
-            "alias": "super-admin",
-            "description": "Full access, can do everything",
-            "permissions_json": SUPER_ADMIN_PERMS,
-            "is_admin": True,
-            "is_default": False,
-        },
-        {
-            "name": "Admin",
-            "alias": "admin",
-            "description": "Can read and write content, cannot manage admins",
-            "permissions_json": ADMIN_PERMS,
-            "is_admin": True,
-            "is_default": True,
-        },
-        {
-            "name": "Editor",
-            "alias": "editor",
-            "description": "Read-only access to content",
-            "permissions_json": EDITOR_PERMS,
-            "is_admin": True,
-            "is_default": False,
-        },
-    ]
-
-    with db.session() as session:
-        for d in defaults:
-            existing = session.execute(
-                select(Role).where(Role.alias == d["alias"])
-            ).scalar_one_or_none()
-
-            if existing is None:
-                session.add(Role(**d))
-                print(
-                    f"[seed] Created role: {d['alias']} with {len(d['permissions_json'])} perms"
-                )
-            elif not existing.permissions_json:
-                existing.permissions_json = d["permissions_json"]
-                print(
-                    f"[seed] Backfilled {d['alias']} with {len(d['permissions_json'])} perms"
-                )
+if __name__ == "__main__":
+    sys.exit(main())
