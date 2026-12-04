@@ -103,10 +103,6 @@ class ENV:
     CORS_ORIGINS: list[str]
     CORS_ALLOW_CREDENTIALS: bool
 
-    COOKIE_SECURE: bool
-    COOKIE_DOMAIN: str
-    COOKIE_SAMESITE: str
-
     CACHE_BACKEND: str
     CACHE_DEFAULT_TTL: int
 
@@ -225,9 +221,6 @@ class ENV:
                 ["http://localhost:8000", "http://localhost:5173"],
             ),
             "CORS_ALLOW_CREDENTIALS": get_env_bool("CORS_ALLOW_CREDENTIALS", True),
-            "COOKIE_SECURE": get_env_bool("COOKIE_SECURE", False),
-            "COOKIE_DOMAIN": get_env("COOKIE_DOMAIN", ""),
-            "COOKIE_SAMESITE": get_env("COOKIE_SAMESITE", "lax"),
             "CACHE_BACKEND": get_env("CACHE_BACKEND", "memory"),
             "CACHE_DEFAULT_TTL": get_env_int("CACHE_DEFAULT_TTL", 300),
             "RATE_LIMIT_ENABLED": get_env_bool("RATE_LIMIT_ENABLED", True),
