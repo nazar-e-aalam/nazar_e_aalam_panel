@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from services.cert_signal import normalize_many
 
 Platform = Literal["android", "ios"]
-Channel = Literal["play_store", "github_apk", "dev", "app_store"]
+Channel = Literal["play_store", "github_apk", "dev", "app_store", 'github', 'play_store_apk']
 
 
 class _Strict(BaseModel):

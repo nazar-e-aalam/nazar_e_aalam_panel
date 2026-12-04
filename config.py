@@ -148,7 +148,6 @@ class ENV:
     GOOGLE_MAPS_API_KEY: str
 
     DEVICE_TOKEN_TTL_DAYS: int
-    DEVICE_REGISTER_RATE_LIMIT: int
 
     SMTP_HOST: str
     SMTP_PORT: int
