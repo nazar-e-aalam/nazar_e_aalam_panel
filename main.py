@@ -1,4 +1,5 @@
 from __future__ import annotations
+import os
 
 import threading
 from contextlib import asynccontextmanager
@@ -10,6 +11,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.base import BaseHTTPMiddleware
+from middleware.http_debug import HTTPDebugMiddleware
 
 from config import ENV
 from logging_config import setup_logging
@@ -147,7 +149,11 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type", "X-Requested-With", "X-Request-ID", "X-App-Check"],
     expose_headers=["X-Request-ID", "Content-Disposition"],
 )
-
+app.add_middleware(
+    HTTPDebugMiddleware,
+    enabled=True,
+    max_body_size=65536,
+)
 
 class _RequestContext(BaseHTTPMiddleware):
     """Request id + trusted-proxy-aware client IP/UA, available to audit logging via contextvars."""
