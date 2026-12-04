@@ -101,7 +101,7 @@ def rotate(session: Session, raw_refresh: str, *, ip: str | None, user_agent: st
         session.commit()
         raise ApiError(403, Code.DEVICE_REVOKED, "This device has been revoked.")
     if device is not None and device_check is not None:
-        device_check(device)  # may raise (e.g. integrity refresh required) BEFORE anything rotates
+        device_check(device)  # optional hook; may raise BEFORE anything rotates
 
     row.rotated_at = _now()
     row.revoked = True

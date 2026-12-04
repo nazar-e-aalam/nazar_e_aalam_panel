@@ -1,12 +1,16 @@
 """
-Mobile device authentication.
+Mobile device authentication. No hardware attestation: identity is a Firebase *anonymous* ID token plus
+an installation UUID; the backend then issues its own JWT access token and a rotating refresh token.
 
-  POST /device/challenge   Firebase ID token -> single-use attestation nonce
-  POST /device/register    Firebase ID token + attestation -> device + backend session (idempotent)
-  POST /device/refresh     rotating refresh token -> new session
-  PUT  /device/fcm-token   update push token (token rotation never creates a device)
-  GET  /device/status      device/session health for the app
-  POST /device/logout      end the current session
+  POST   /device/register    Firebase ID token -> device + backend session (idempotent)
+  POST   /device/refresh     rotating refresh token -> new session
+  PUT    /device/fcm-token   set/rotate push token (never creates a device)
+  DELETE /device/fcm-token   remove push token
+  GET    /device/status      device/session health for the app
+  POST   /device/logout      end the current session
+
+The client-reported signing-certificate SHA-256 is stored as an ADVISORY signal (services/cert_signal.py);
+it never gates registration, refresh or any other request. FCM is optional and independent of auth.
 
 All responses use {"success": true, "data": {...}}; errors use services.errors.ApiError.
 """
@@ -15,7 +19,7 @@ from __future__ import annotations
 
 import logging
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy import select, update
@@ -25,11 +29,11 @@ from sqlalchemy.orm import Session
 from cache import rate_limiter
 from config import ENV
 from database import db
-from database.models import DeviceProfile, IntegrityChallenge, User
+from database.models import DeviceProfile, User
 from dependencies.auth import get_current_device, get_current_user
 from repositories.refresh_token_repository import RefreshTokenRepository
-from schemas.device import ChallengeRequest, FcmTokenBody, RefreshBody, RegisterRequest
-from services import audit, geo, play_integrity as attest
+from schemas.device import FcmTokenBody, RefreshBody, RegisterRequest
+from services import audit, cert_signal, geo
 from services.crypto import encrypt_str, sha256_hex
 from services.errors import ApiError, Code
 from services.firebase_verifier import check_revoked_and_enabled, verify_firebase_id_token
@@ -67,105 +71,7 @@ def _bearer(request: Request) -> str:
     return h[7:].strip()
 
 
-def _integrity_refresh_after(device: DeviceProfile) -> datetime | None:
-    if device.integrity_verified_at is None:
-        return None
-    return device.integrity_verified_at + timedelta(days=ENV.INTEGRITY_REFRESH_DAYS)
-
-
-# --------------------------------------------------------------------------- challenge
-@router.post("/challenge")
-def challenge(body: ChallengeRequest, request: Request, session: Session = Depends(db.get_db)) -> dict:
-    ip = client_ip(request)
-    _limit(f"dev-chal:{ip}", ENV.DEVICE_REGISTER_RATE_LIMIT * 3)
-    claims = verify_firebase_id_token(_bearer(request))
-    uid = claims["sub"]
-    _limit(f"dev-chal:uid:{uid}", ENV.DEVICE_REGISTER_RATE_LIMIT)
-
-    nonce = attest.new_challenge()
-    now = _now()
-    session.add(IntegrityChallenge(
-        nonce_hash=attest.hash_challenge(nonce), firebase_uid=uid, platform=body.platform,
-        created_at=now, expires_at=now + timedelta(seconds=ENV.INTEGRITY_CHALLENGE_TTL_SECONDS),
-    ))
-    # opportunistic cleanup of old nonces keeps the table small
-    session.execute(IntegrityChallenge.__table__.delete().where(IntegrityChallenge.expires_at < now - timedelta(days=1)))
-    session.commit()
-    return _ok({"challenge": nonce, "expires_in": ENV.INTEGRITY_CHALLENGE_TTL_SECONDS})
-
-
-def _consume_challenge(session: Session, nonce: str, uid: str, platform: str) -> None:
-    """Atomic single use: exactly one request can flip consumed_at from NULL."""
-    h = attest.hash_challenge(nonce)
-    now = _now()
-    n = session.execute(
-        update(IntegrityChallenge).where(
-            IntegrityChallenge.nonce_hash == h, IntegrityChallenge.firebase_uid == uid,
-            IntegrityChallenge.platform == platform, IntegrityChallenge.consumed_at.is_(None),
-            IntegrityChallenge.expires_at > now,
-        ).values(consumed_at=now)
-    ).rowcount
-    if n == 1:
-        return
-    row = session.get(IntegrityChallenge, h)
-    if row is not None and row.consumed_at is not None:
-        raise ApiError(403, Code.INTEGRITY_REPLAY, "This attestation was already used. Request a new challenge.")
-    raise ApiError(400, Code.INTEGRITY_CHALLENGE_INVALID, "Challenge is unknown, expired or not yours.")
-
-
-def _claim_app_check_token(session: Session, token: str, uid: str) -> None:
-    now = _now()
-    try:
-        with session.begin_nested():
-            session.add(IntegrityChallenge(
-                nonce_hash=sha256_hex("appcheck|" + token), firebase_uid=uid, platform="ios",
-                created_at=now, expires_at=now + timedelta(days=1), consumed_at=now,
-            ))
-    except IntegrityError as exc:
-        raise ApiError(403, Code.INTEGRITY_REPLAY, "This App Check token was already used.") from exc
-
-
 # --------------------------------------------------------------------------- register
-def _attest(session: Session, req: RegisterRequest, uid: str, ip: str) -> tuple[str, str | None, dict]:
-    """Returns (status, provider, details). Raises ApiError when attestation fails closed."""
-    policy = attest.policy_for(req.release_channel, req.platform)
-    if not policy.allowed:
-        raise ApiError(403, Code.CHANNEL_NOT_ALLOWED,
-                       f"Release channel '{req.release_channel}' is not accepted: {policy.why_disabled}.")
-
-    if req.platform == "android":
-        if not ENV.PLAY_INTEGRITY_ENFORCE:
-            if not req.integrity_token:
-                return "unverified", None, {"enforced": False}
-        if not req.integrity_token or not req.challenge:
-            raise ApiError(400, Code.INTEGRITY_REQUIRED, "integrity_token and challenge are required on Android.")
-        payload = attest.decode_with_google(req.integrity_token, ENV.ANDROID_PACKAGE_NAME)
-        verdict = attest.evaluate_play_payload(
-            payload, policy, expected_challenge=req.challenge, package_name=ENV.ANDROID_PACKAGE_NAME)
-    else:
-        if not ENV.IOS_APP_CHECK_ENFORCE and not req.app_check_token:
-            return "unverified", None, {"enforced": False}
-        if not req.app_check_token:
-            raise ApiError(400, Code.INTEGRITY_REQUIRED, "app_check_token is required on iOS.")
-        verdict = attest.verify_app_check_token(req.app_check_token)
-
-    if not verdict.ok:
-        audit.record("device.integrity_failed", actor_type="device", actor_label=f"firebase:{uid[:8]}…",
-                     result="denied", severity="warning", resource_type="device",
-                     context={"channel": req.release_channel, "reasons": verdict.reasons, **verdict.details})
-        if ENV.PLAY_INTEGRITY_ENFORCE or req.platform == "ios" and ENV.IOS_APP_CHECK_ENFORCE:
-            raise ApiError(403, Code.INTEGRITY_FAILED, "Device or app integrity could not be verified.",
-                           details={"reasons": verdict.reasons})
-        return "failed", verdict.provider, {**verdict.details, "reasons": verdict.reasons, "enforced": False}
-
-    # replay gate LAST, only for evidence that passed
-    if req.platform == "android":
-        _consume_challenge(session, req.challenge, uid, "android")  # type: ignore[arg-type]
-    else:
-        _claim_app_check_token(session, req.app_check_token, uid)  # type: ignore[arg-type]
-    return "verified", verdict.provider, verdict.details
-
-
 def _apply_metadata(d: DeviceProfile, req: RegisterRequest, ip: str) -> None:
     info, screen = req.device, req.device.screen
     for attr, val in {
@@ -201,6 +107,22 @@ def _set_fcm(session: Session, d: DeviceProfile, token: str) -> None:
         d.fcm_status = "valid"
         d.fcm_failure_count = 0
         d.fcm_last_error = None
+
+
+def _register_fcm(session: Session, d: DeviceProfile, body: RegisterRequest) -> str:
+    """Best effort. Never raises: a push-token problem must not stop device registration."""
+    if body.fcm_token_rejected:
+        return "ignored"
+    if not body.fcm_token:
+        return "not_provided"
+    try:
+        before = d.fcm_token_hash
+        with session.begin_nested():
+            _set_fcm(session, d, body.fcm_token)
+        return "unchanged" if before == d.fcm_token_hash else "registered"
+    except Exception:  # noqa: BLE001 - deliberately broad, see docstring
+        log.warning("fcm registration failed for device %s", d.public_id, exc_info=True)
+        return "failed"
 
 
 def _find(session: Session, uid: str, inst: str) -> tuple[DeviceProfile | None, DeviceProfile | None]:
@@ -246,9 +168,6 @@ def register(body: RegisterRequest, request: Request, session: Session = Depends
     check_revoked_and_enabled(uid, int(claims["iat"]))
 
     existing = _resolve(session, uid, body)
-    status, provider, details = _attest(session, body, uid, ip)
-    session.commit()  # persist the single-use consumption even if a later step rolls back
-    existing = _resolve(session, uid, body)  # re-read under lock after the (slow) network round trip
 
     is_new = existing is None
     device = existing
@@ -276,13 +195,12 @@ def register(body: RegisterRequest, request: Request, session: Session = Depends
         user_obj = session.get(User, device.user_id)
 
     _apply_metadata(device, body, ip)
-    if body.fcm_token:
-        _set_fcm(session, device, body.fcm_token)
-    device.integrity_status = status
-    device.integrity_provider = provider
-    device.integrity_details = details
-    if status == "verified":
-        device.integrity_verified_at = _now()
+    cert = cert_signal.evaluate(body.platform, body.release_channel, body.app.signing_cert_sha256 or [])
+    device.cert_signal = cert["status"]
+    device.cert_reported_at = _now() if cert["reported"] else device.cert_reported_at
+    device.client_signals = {"reported": cert["reported"], "build_mode": body.app.build_mode,
+                             "checked_channel": body.release_channel, "matched_channel": cert["matched_channel"]}
+    fcm_state = _register_fcm(session, device, body)
 
     repo = RefreshTokenRepository(session)
     repo.revoke_all_for_device(device.id)  # one live session per installation
@@ -292,14 +210,16 @@ def register(body: RegisterRequest, request: Request, session: Session = Depends
     audit.record("device.registered" if is_new else "device.re_registered", actor_type="device",
                  actor_label=device.public_id, resource_type="device", resource_id=device.public_id,
                  context={"platform": device.platform, "app_version": device.app_version,
-                          "channel": device.release_channel, "integrity": status, "new": is_new})
+                          "channel": device.release_channel, "certificate": cert["status"],
+                          "build_mode": body.app.build_mode, "fcm": fcm_state, "new": is_new})
     return _ok({
         "device_id": device.public_id, "user_id": str(user_obj.id),
         "access_token": pair["access_token"], "refresh_token": pair["refresh_token"],
         "token_type": "Bearer", "expires_in": pair["expires_in"],
         "refresh_expires_at": pair["refresh_expires_at"],
-        "is_new_device": is_new, "integrity_verified": status == "verified",
-        "integrity_refresh_after": _iso(_integrity_refresh_after(device)),
+        "is_new_device": is_new,
+        "certificate": {"status": cert["status"], "advisory": True},
+        "fcm": {"status": fcm_state},
     })
 
 
@@ -309,15 +229,8 @@ def refresh(body: RefreshBody, request: Request, session: Session = Depends(db.g
     ip = client_ip(request)
     _limit(f"dev-refresh:{ip}", 30)
 
-    def check(device: DeviceProfile) -> None:
-        due = _integrity_refresh_after(device)
-        enforced = ENV.PLAY_INTEGRITY_ENFORCE if device.platform == "android" else ENV.IOS_APP_CHECK_ENFORCE
-        if enforced and (due is None or due <= _now()):
-            raise ApiError(403, Code.INTEGRITY_REFRESH_REQUIRED,
-                           "Device integrity must be re-verified. Call /device/challenge then /device/register.")
-
     pair, _user, device = rotate(session, body.refresh_token, ip=ip, user_agent=request.headers.get("user-agent"),
-                                 expect_device=True, device_check=check)
+                                 expect_device=True)
     device.last_seen_at = _now()
     device.last_ip = ip[:45]
     session.commit()
@@ -325,7 +238,6 @@ def refresh(body: RefreshBody, request: Request, session: Session = Depends(db.g
         "device_id": device.public_id, "access_token": pair["access_token"],
         "refresh_token": pair["refresh_token"], "token_type": "Bearer", "expires_in": pair["expires_in"],
         "refresh_expires_at": pair["refresh_expires_at"],
-        "integrity_refresh_after": _iso(_integrity_refresh_after(device)),
     })
 
 
@@ -344,13 +256,26 @@ def update_fcm_token(body: FcmTokenBody, device: DeviceProfile = Depends(get_cur
     return _ok({"fcm_status": row.fcm_status, "updated": changed})
 
 
+@router.delete("/fcm-token")
+def delete_fcm_token(device: DeviceProfile = Depends(get_current_device),
+                     session: Session = Depends(db.get_db)) -> dict:
+    _limit(f"dev-fcm:{device.id}", 20)
+    row = session.get(DeviceProfile, device.id)
+    had = row.fcm_token_hash is not None
+    row.fcm_token_encrypted = None
+    row.fcm_token_hash = None
+    row.fcm_status = "none"
+    session.commit()
+    if had:
+        audit.record("device.fcm_token_removed", actor_type="device", actor_label=row.public_id,
+                     resource_type="device", resource_id=row.public_id)
+    return _ok({"fcm_status": row.fcm_status, "removed": had})
+
+
 @router.get("/status")
 def device_status(device: DeviceProfile = Depends(get_current_device)) -> dict:
     return _ok({
         "device_id": device.public_id, "revoked": device.revoked,
-        "integrity_status": device.integrity_status,
-        "integrity_verified_at": _iso(device.integrity_verified_at),
-        "integrity_refresh_after": _iso(_integrity_refresh_after(device)),
         "fcm_status": device.fcm_status, "server_time": _iso(_now()),
     })
 

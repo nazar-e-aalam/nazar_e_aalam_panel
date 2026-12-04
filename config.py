@@ -103,6 +103,10 @@ class ENV:
     CORS_ORIGINS: list[str]
     CORS_ALLOW_CREDENTIALS: bool
 
+    COOKIE_SECURE: bool
+    COOKIE_DOMAIN: str
+    COOKIE_SAMESITE: str
+
     CACHE_BACKEND: str
     CACHE_DEFAULT_TTL: int
 
@@ -154,22 +158,12 @@ class ENV:
     SMTP_FROM_NAME: str
     SMTP_TLS: bool
 
-    # --- Firebase / attestation / FCM -------------------------------------
+    # --- Firebase / certificate hints / FCM -------------------------------------
     FIREBASE_PROJECT_ID: str
-    FIREBASE_PROJECT_NUMBER: str
     FIREBASE_CREDENTIALS_FILE: str
-    ANDROID_PACKAGE_NAME: str
-    IOS_BUNDLE_ID: str
-    FIREBASE_IOS_APP_ID: str
-    PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE: str
-    PLAY_INTEGRITY_ENFORCE: bool
     PLAY_STORE_CERT_SHA256: str
     GITHUB_APK_CERT_SHA256: str
     DEV_CERT_SHA256: str
-    ALLOWED_RELEASE_CHANNELS: list[str]
-    IOS_APP_CHECK_ENFORCE: bool
-    INTEGRITY_CHALLENGE_TTL_SECONDS: int
-    INTEGRITY_REFRESH_DAYS: int
     DEVICE_REFRESH_TTL_DAYS: int
     DEVICE_ACCESS_TTL_MINUTES: int
     TRUSTED_PROXIES: list[str]
@@ -221,6 +215,9 @@ class ENV:
                 ["http://localhost:8000", "http://localhost:5173"],
             ),
             "CORS_ALLOW_CREDENTIALS": get_env_bool("CORS_ALLOW_CREDENTIALS", True),
+            "COOKIE_SECURE": get_env_bool("COOKIE_SECURE", False),
+            "COOKIE_DOMAIN": get_env("COOKIE_DOMAIN", ""),
+            "COOKIE_SAMESITE": get_env("COOKIE_SAMESITE", "lax"),
             "CACHE_BACKEND": get_env("CACHE_BACKEND", "memory"),
             "CACHE_DEFAULT_TTL": get_env_int("CACHE_DEFAULT_TTL", 300),
             "RATE_LIMIT_ENABLED": get_env_bool("RATE_LIMIT_ENABLED", True),
@@ -260,22 +257,10 @@ class ENV:
             "SMTP_FROM_NAME": get_env("SMTP_FROM_NAME", "Nazar-e-Aalam"),
             "SMTP_TLS": get_env_bool("SMTP_TLS", True),
             "FIREBASE_PROJECT_ID": get_env("FIREBASE_PROJECT_ID", ""),
-            "FIREBASE_PROJECT_NUMBER": get_env("FIREBASE_PROJECT_NUMBER", ""),
             "FIREBASE_CREDENTIALS_FILE": get_env("FIREBASE_CREDENTIALS_FILE", ""),
-            "ANDROID_PACKAGE_NAME": get_env("ANDROID_PACKAGE_NAME", "com.fazilshah.nazareaalam"),
-            "IOS_BUNDLE_ID": get_env("IOS_BUNDLE_ID", "com.fazilshah.nazareaalam"),
-            "FIREBASE_IOS_APP_ID": get_env("FIREBASE_IOS_APP_ID", ""),
-            "PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE": get_env("PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE", ""),
-            "PLAY_INTEGRITY_ENFORCE": get_env_bool("PLAY_INTEGRITY_ENFORCE", True),
             "PLAY_STORE_CERT_SHA256": get_env("PLAY_STORE_CERT_SHA256", ""),
             "GITHUB_APK_CERT_SHA256": get_env("GITHUB_APK_CERT_SHA256", ""),
             "DEV_CERT_SHA256": get_env("DEV_CERT_SHA256", ""),
-            "ALLOWED_RELEASE_CHANNELS": get_env_list(
-                "ALLOWED_RELEASE_CHANNELS", ["play_store", "github_apk", "app_store"]
-            ),
-            "IOS_APP_CHECK_ENFORCE": get_env_bool("IOS_APP_CHECK_ENFORCE", True),
-            "INTEGRITY_CHALLENGE_TTL_SECONDS": get_env_int("INTEGRITY_CHALLENGE_TTL_SECONDS", 300),
-            "INTEGRITY_REFRESH_DAYS": get_env_int("INTEGRITY_REFRESH_DAYS", 30),
             "DEVICE_REFRESH_TTL_DAYS": get_env_int("DEVICE_REFRESH_TTL_DAYS", 1825),
             "DEVICE_ACCESS_TTL_MINUTES": get_env_int("DEVICE_ACCESS_TTL_MINUTES", 15),
             "TRUSTED_PROXIES": get_env_list("TRUSTED_PROXIES", ["127.0.0.1", "::1"]),
@@ -310,18 +295,6 @@ class ENV:
                 problems.append("FIREBASE_PROJECT_ID is required")
             if cls.ENABLE_DEV_FULL_RESET:
                 problems.append("ENABLE_DEV_FULL_RESET must be false")
-            if cls.PLAY_INTEGRITY_ENFORCE and not cls.PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE:
-                problems.append("PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE is required while PLAY_INTEGRITY_ENFORCE=true")
-            if not cls.PLAY_INTEGRITY_ENFORCE:
-                problems.append("PLAY_INTEGRITY_ENFORCE must be true in production")
-            if not cls.IOS_APP_CHECK_ENFORCE:
-                problems.append("IOS_APP_CHECK_ENFORCE must be true in production")
-            if "app_store" in cls.ALLOWED_RELEASE_CHANNELS and not (
-                cls.FIREBASE_PROJECT_NUMBER and cls.FIREBASE_IOS_APP_ID
-            ):
-                problems.append("FIREBASE_PROJECT_NUMBER and FIREBASE_IOS_APP_ID are required for the app_store channel")
-            if "dev" in cls.ALLOWED_RELEASE_CHANNELS:
-                problems.append("the 'dev' release channel must not be allowed in production")
             if "*" in cls.CORS_ORIGINS:
                 problems.append("CORS_ORIGINS must not contain '*'")
         return problems

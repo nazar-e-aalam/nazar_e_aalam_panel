@@ -7,15 +7,14 @@ Nothing here can be created by the code; the server refuses to start in producti
 |---|---|---|
 | Firebase project | Firebase console → Project settings | `FIREBASE_PROJECT_ID`, `FIREBASE_PROJECT_NUMBER` |
 | FCM sending | Service account JSON (role *Firebase Cloud Messaging Admin*), file readable only by the app user | `FIREBASE_CREDENTIALS_FILE` |
-| Play Integrity | Link the Cloud project in Play Console → App integrity; enable *Play Integrity API*; service account with access | `PLAY_INTEGRITY_SERVICE_ACCOUNT_FILE`, `PLAY_STORE_CERT_SHA256` (Play **app-signing** cert), `GITHUB_APK_CERT_SHA256` |
-| iOS App Check | Firebase → App Check → register the iOS app (App Attest) | `FIREBASE_IOS_APP_ID`, `IOS_APP_CHECK_ENFORCE` |
+| Signing-cert hints (optional) | Add the SHA-256 of each signing cert (Play app-signing, GitHub APK, debug) to the env vars; used only as an advisory comparison in the admin panel | `PLAY_STORE_CERT_SHA256`, `GITHUB_APK_CERT_SHA256`, `DEV_CERT_SHA256` |
 | R2 backups | **Separate bucket/token** from content, scoped to that bucket | `R2_ACCOUNT_ID`, `R2_BACKUP_BUCKET`, `R2_BACKUP_ACCESS_KEY_ID`, `R2_BACKUP_ACCESS_KEY`, `BACKUP_PREFIX` |
 | Backup encryption | any long random string; **store it offline too** | `BACKUP_ENCRYPTION_KEY` |
 | Email (admin OTP) | SMTP settings already used by login OTP | existing `SMTP_*` |
 | Reverse proxy | list proxy IPs so `X-Forwarded-For` is trusted only from them | `TRUSTED_PROXIES` |
 
 Production guards: `JWT_SECRET_KEY` ≥ 32 chars, non-default admin password, no `*` in CORS, `ENABLE_DEV_FULL_RESET=false`,
-integrity enforcement on, no `dev` release channel.
+no `dev` reset flag. Certificate SHA-256s are advisory and never gate access.
 
 ## Scheduling weekly backups
 ```

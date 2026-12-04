@@ -10,7 +10,6 @@ BLOCKED_TABLES = {
     "otp_challenges": "Contains login OTP hashes",
     "destructive_otps": "Contains operation OTP hashes",
     "password_reset_tokens": "Contains password reset credentials",
-    "integrity_challenges": "Attestation replay-protection nonces",
     "operation_locks": "Cross-worker operation locks",
 }
 

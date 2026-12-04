@@ -242,12 +242,15 @@ class DeviceProfile(TimestampMixin, Base):
     geo_city: Mapped[str | None] = mapped_column(String(120))
 
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime)
-    integrity_status: Mapped[str] = mapped_column(
-        String(12), default="unverified", server_default="unverified"
-    )  # verified | unverified | failed
-    integrity_verified_at: Mapped[datetime | None] = mapped_column(DateTime)
-    integrity_provider: Mapped[str | None] = mapped_column(String(24))
-    integrity_details: Mapped[dict | None] = mapped_column(JSON)
+    # Advisory, CLIENT-REPORTED signing-certificate signal (services/cert_signal.py). Never gates access.
+    # DB column names are kept from the earlier attestation design so existing rows/schemas keep working;
+    # legacy values ('verified' / 'unverified' / 'failed') may still be present on old rows.
+    cert_signal: Mapped[str] = mapped_column(
+        "integrity_status", String(12), default="not_reported", server_default="not_reported"
+    )  # match | mismatch | not_reported | unconfigured | na
+    cert_reported_at: Mapped[datetime | None] = mapped_column("integrity_verified_at", DateTime)
+    client_signals: Mapped[dict | None] = mapped_column("integrity_details", JSON)
+    # Legacy column `integrity_provider` is intentionally unmapped (nullable, no longer written).
 
     revoked: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0")
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime)
@@ -258,18 +261,6 @@ class DeviceProfile(TimestampMixin, Base):
 
     def __repr__(self) -> str:
         return f"<DeviceProfile(id={self.id}, public_id={self.public_id}, revoked={self.revoked})>"
-
-
-class IntegrityChallenge(Base):
-    """Single-use server nonce. Binds an attestation token to one registration attempt."""
-
-    __tablename__ = "integrity_challenges"
-    nonce_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
-    firebase_uid: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
-    platform: Mapped[str] = mapped_column(String(10), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
-    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)
-    consumed_at: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 class FcmDelivery(Base):

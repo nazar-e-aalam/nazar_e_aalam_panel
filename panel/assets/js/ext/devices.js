@@ -7,8 +7,9 @@
 
   const platIcon = (p) => (p === "ios" ? "iOS" : p === "android" ? "Android" : cap(p || "?"));
   const statusPill = (s) => X.pill(cap(s), s === "active" ? "ok" : s === "revoked" ? "bad" : "off");
-  const intPill = (i) => X.pill(i.status === "verified" ? "Verified" : i.status === "failed" ? "Failed" : "Unverified",
-    i.status === "verified" ? "ok" : i.status === "failed" ? "bad" : "warn");
+  const CERT = { match: ["Cert match", "ok"], mismatch: ["Cert mismatch", "warn"], not_reported: ["Not reported", "off"],
+    unconfigured: ["No reference", "off"], na: ["n/a", "off"], legacy: ["Legacy", "off"] };
+  const certPill = (c) => { const [t, k] = CERT[c.status] || CERT.legacy; return X.pill(t, k); };
   const fcmPill = (f) => X.pill(f.status === "valid" ? "Valid" : f.status === "invalid" ? "Invalid" : "No token",
     f.status === "valid" ? "ok" : f.status === "invalid" ? "bad" : "off");
 
@@ -19,7 +20,7 @@
       ${c("Android", s.android)}${c("iOS", s.ios)}
       ${c("New today", s.registered_today, s.definitions?.registered_today)}
       ${c("Recently active", s.recently_active, s.definitions?.recently_active)}
-      ${c("Integrity verified", s.verified)}${c("Revoked", s.revoked)}${c("Valid push tokens", s.fcm_valid)}</div>`;
+      ${c("Cert matches", s.cert_match)}${c("Cert mismatches", s.cert_mismatch)}${c("Revoked", s.revoked)}${c("Valid push tokens", s.fcm_valid)}</div>`;
   }
 
   function filterBar(opt) {
@@ -30,7 +31,7 @@
       <label class="fl grow"><span>Search</span><input class="in" id="dev-search" placeholder="Model, brand, app version, ID…" value="${esc(f.search || "")}"></label>
       ${sel("dev-platform", "Platform", [["android", "Android"], ["ios", "iOS"]], f.platform)}
       ${sel("dev-status", "Status", [["active", "Active"], ["inactive", "Inactive"], ["revoked", "Revoked"]], f.status)}
-      ${sel("dev-integrity", "Integrity", [["verified", "Verified"], ["unverified", "Unverified"], ["failed", "Failed"]], f.integrity)}
+      ${sel("dev-certificate", "Certificate", [["match", "Match"], ["mismatch", "Mismatch"], ["not_reported", "Not reported"], ["unconfigured", "No reference"], ["na", "n/a"]], f.certificate)}
       ${sel("dev-fcm", "Push", [["valid", "Valid"], ["invalid", "Invalid"], ["none", "No token"]], f.fcm)}
       ${sel("dev-version", "App version", (opt.app_versions || []).map((v) => [v, v]), f.app_version)}
       ${sel("dev-channel", "Channel", (opt.release_channels || []).map((v) => [v, v]), f.release_channel)}
@@ -43,13 +44,13 @@
 
   function rows(items) {
     if (!items.length) return X.empty("No devices match these filters.", "mobile");
-    return `<div class="tw"><table class="dtab"><thead><tr><th>Device</th><th>Platform</th><th>App</th><th>Status</th><th>Integrity</th><th>Push</th><th>Location</th><th>Last seen</th><th></th></tr></thead><tbody>${
+    return `<div class="tw"><table class="dtab"><thead><tr><th>Device</th><th>Platform</th><th>App</th><th>Status</th><th>Certificate</th><th>Push</th><th>Location</th><th>Last seen</th><th></th></tr></thead><tbody>${
       items.map((d) => `<tr class="clk" data-act="dev-open" data-id="${esc(d.id)}" tabindex="0">
         <td><b>${esc([d.manufacturer || d.brand, d.model].filter(Boolean).join(" ") || d.name || "Unknown device")}</b>
             <small class="sub">${esc(d.os_name || "")} ${esc(d.os_version || "")}</small></td>
         <td>${esc(platIcon(d.platform))}</td>
         <td>${esc(d.app_version || "—")}<small class="sub">${esc(d.release_channel || "")}${d.build_number ? " · #" + esc(d.build_number) : ""}</small></td>
-        <td>${statusPill(d.status)}</td><td>${intPill(d.integrity)}</td><td>${fcmPill(d.fcm)}</td>
+        <td>${statusPill(d.status)}</td><td>${certPill(d.certificate)}</td><td>${fcmPill(d.fcm)}</td>
         <td>${esc([d.location?.city, d.location?.country].filter(Boolean).join(", ") || "—")}</td>
         <td title="${esc(d.last_seen_at || "")}">${X.ago(d.last_seen_at)}</td>
         <td><button type="button" class="b3" data-act="dev-open" data-id="${esc(d.id)}">View</button></td></tr>`).join("")}</tbody></table></div>`;
@@ -79,7 +80,7 @@
   const reload = () => loadList();
   const readFilters = () => {
     const v = (id) => $(id)?.value || undefined;
-    Object.assign(S.f, { platform: v("#dev-platform"), status: v("#dev-status"), integrity: v("#dev-integrity"), fcm: v("#dev-fcm"),
+    Object.assign(S.f, { platform: v("#dev-platform"), status: v("#dev-status"), certificate: v("#dev-certificate"), fcm: v("#dev-fcm"),
       app_version: v("#dev-version"), release_channel: v("#dev-channel"), sort: v("#dev-sort") || "last_seen", skip: 0 });
   };
   document.addEventListener("change", (e) => { if (e.target.matches("[data-dev-filter]")) { readFilters(); reload(); } });
@@ -104,7 +105,7 @@
     const section = (k, html) => `<div class="dtab-pane" data-pane="${k}"${k === "overview" ? "" : " hidden"}>${html}</div>`;
     $("#modal .mh h3").textContent = title;
     $(".dd").innerHTML = `
-      <div class="dd-top">${statusPill(d.status)} ${intPill(d.integrity)} ${fcmPill(d.fcm)}
+      <div class="dd-top">${statusPill(d.status)} ${certPill(d.certificate)} ${fcmPill(d.fcm)}
         <span class="mut">${esc(platIcon(d.platform))} · registered ${X.date(d.registered_at)}</span></div>
       <div class="seg dd-tabs">${tab("overview", "Overview")}${tab("sessions", `Sessions (${r.sessions.length})`)}${tab("push", "Push")}${tab("support", `Support (${r.tickets.length + r.crashes.length})`)}${tab("activity", "Activity")}</div>
       ${section("overview", X.kv([
@@ -113,7 +114,7 @@
         ["App version", esc(`${d.app_version || "—"}${d.build_number ? " (" + d.build_number + ")" : ""}`)], ["Release channel", esc(d.release_channel)],
         ["Locale", esc(d.locale)], ["Timezone", esc(d.timezone)],
         ["Last seen", X.date(d.last_seen_at)], ["Registered", X.date(d.registered_at)],
-        ["Integrity", `${esc(d.integrity.status)}${d.integrity.provider ? " · " + esc(d.integrity.provider) : ""}${d.integrity.verified_at ? "<br><small>" + X.date(d.integrity.verified_at) + "</small>" : ""}`],
+        ["Signing certificate", `${esc(d.certificate.status)}${d.certificate.build_mode ? " · " + esc(d.certificate.build_mode) + " build" : ""}${d.certificate.reported_at ? "<br><small>" + X.date(d.certificate.reported_at) + "</small>" : ""}<br><small>Client-reported hint, not proof of integrity</small>`],
         ["Approx. location", `${esc([d.location?.city, d.location?.region, d.location?.country].filter(Boolean).join(", ") || "—")}<br><small>From IP address — approximate, not GPS</small>`],
         ["Device ID", `<code>${esc(d.id)}</code>`], ["Firebase UID", sens(d, d.firebase_uid)], ["Installation", sens(d, d.installation_uuid)],
         ["Registration IP", sens(d, d.registration_ip)], ["Last IP", sens(d, d.last_ip)],

@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session
 
 from config import ENV
 from database import Base
-from database.models import DestructiveOtp, IntegrityChallenge, OperationLock, OtpChallenge, RefreshToken
+from database.models import DestructiveOtp, OperationLock, OtpChallenge, RefreshToken
 from services.errors import ApiError
 
 log = logging.getLogger(__name__)
@@ -126,8 +126,7 @@ def _expired_otps(session, scope, actor):
     now = _now()
     a = session.execute(delete(DestructiveOtp).where((DestructiveOtp.expires_at < now) | DestructiveOtp.consumed_at.is_not(None))).rowcount
     b = session.execute(delete(OtpChallenge).where(OtpChallenge.expires_at < now)).rowcount
-    c = session.execute(delete(IntegrityChallenge).where(IntegrityChallenge.expires_at < now)).rowcount
-    return {"deleted": {"destructive_otps": a or 0, "otp_challenges": b or 0, "integrity_challenges": c or 0}}
+    return {"deleted": {"destructive_otps": a or 0, "otp_challenges": b or 0}}
 
 
 def _expired_sessions(session, scope, actor):
@@ -231,8 +230,8 @@ def _registry() -> dict[str, Op]:
         Op("cleanup.support_and_crash", "Delete all support data and crashes", "Everything in the two groups above.",
            "Support & crashes", "support:delete", lambda s: SUPPORT_TABLES + CRASH_TABLES,
            _cleanup(SUPPORT_TABLES + CRASH_TABLES), phrase="DELETE SUPPORT AND CRASH DATA"),
-        Op("cleanup.expired_otps", "Purge expired codes", "Expired or used OTPs and attestation challenges.",
-           "Housekeeping", "mysql:maintenance", lambda s: ["destructive_otps", "otp_challenges", "integrity_challenges"],
+        Op("cleanup.expired_otps", "Purge expired codes", "Expired or used one-time codes.",
+           "Housekeeping", "mysql:maintenance", lambda s: ["destructive_otps", "otp_challenges"],
            _expired_otps, destructive=False, phrase="PURGE CODES"),
         Op("cleanup.expired_sessions", "Purge expired sessions", "Expired and long-revoked refresh tokens.",
            "Housekeeping", "mysql:maintenance", lambda s: ["refresh_tokens"], _expired_sessions,

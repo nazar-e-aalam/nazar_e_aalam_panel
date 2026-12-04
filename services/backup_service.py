@@ -49,7 +49,7 @@ MAGIC = b"NEAB1\n"
 CHUNK = 1024 * 1024
 BATCH = 500
 # not worth backing up / unsafe to restore
-SKIP_DUMP = {"operation_locks", "destructive_otps", "integrity_challenges", "otp_challenges", "refresh_tokens",
+SKIP_DUMP = {"operation_locks", "destructive_otps", "otp_challenges", "refresh_tokens",
              "password_reset_tokens", "backup_runs"}
 KEEP_ON_RESTORE = {"audit_logs"}  # append-only: only filled when empty (migration)
 SCHEDULE_KEY = "backup.schedule"
@@ -815,6 +815,6 @@ MIGRATION_CHECKLIST = """# Server migration checklist
 3. Run `python seed.py --only roles --only settings` (or the full seed) so tables, roles and permissions exist.
 4. Restore: either download the archive and run `python -m tools.restore_backup --file <path>` on the new server, or upload it in the panel (Backups → Restore & migration).
 5. All sessions are revoked by the restore. Sign in again; administrators, devices, support data and content are restored.
-6. Check Firebase / Play Integrity / App Check / SMTP / R2 credentials on the new server, then verify: Devices page loads, Backups → *Verify* passes, create a fresh backup.
+6. Check Firebase / FCM / SMTP / R2 credentials on the new server, then verify: Devices page loads, Backups → *Verify* passes, create a fresh backup.
 7. Point DNS / the Flutter app base URL to the new server only after step 6 passes.
 """

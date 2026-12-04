@@ -26,11 +26,13 @@ compat = APIRouter(prefix="/administrators", tags=["admin-devices"], include_in_
 ACTIVE_DAYS = 30
 RECENT_HOURS = 24
 
+_CERT_STATES = {"match", "mismatch", "not_reported", "unconfigured", "na"}
+
 SORTS = {
     "last_seen": DeviceProfile.last_seen_at, "registered": DeviceProfile.created_at,
     "model": DeviceProfile.device_model, "platform": DeviceProfile.platform,
     "app_version": DeviceProfile.app_version, "os_version": DeviceProfile.os_version,
-    "channel": DeviceProfile.release_channel, "integrity": DeviceProfile.integrity_status,
+    "channel": DeviceProfile.release_channel, "certificate": DeviceProfile.cert_signal,
 }
 
 
@@ -61,8 +63,14 @@ def serialize(d: DeviceProfile, *, sensitive: bool) -> dict[str, Any]:
         "status": device_status(d), "revoked": d.revoked, "revoked_at": _iso(d.revoked_at),
         "revoked_reason": d.revoked_reason,
         "registered_at": _iso(d.created_at), "last_seen_at": _iso(d.last_seen_at),
-        "integrity": {"status": d.integrity_status, "verified_at": _iso(d.integrity_verified_at),
-                      "provider": d.integrity_provider, "details": d.integrity_details},
+        # ADVISORY and client-reported; never proof of app integrity. Pre-removal rows hold legacy values.
+        "certificate": {
+            "status": d.cert_signal if d.cert_signal in _CERT_STATES else "legacy",
+            "reported_at": _iso(d.cert_reported_at),
+            "build_mode": (d.client_signals or {}).get("build_mode"),
+            "reported": (d.client_signals or {}).get("reported") or [],
+            "matched_channel": (d.client_signals or {}).get("matched_channel"),
+        },
         "fcm": {"status": d.fcm_status, "updated_at": _iso(d.fcm_token_updated_at),
                 "last_error": d.fcm_last_error, "failure_count": d.fcm_failure_count,
                 "has_token": bool(d.fcm_token_encrypted)},
@@ -112,7 +120,7 @@ def stats(_: User = Depends(require_permission("devices:read")), session: Sessio
         "android": count(D.platform == "android"), "ios": count(D.platform == "ios"),
         "registered_today": count(D.created_at >= today),
         "recently_active": count(D.revoked.is_(False), D.last_seen_at >= now - timedelta(hours=RECENT_HOURS)),
-        "verified": count(D.integrity_status == "verified"), "revoked": count(D.revoked.is_(True)),
+        "cert_match": count(D.cert_signal == "match"), "cert_mismatch": count(D.cert_signal == "mismatch"), "revoked": count(D.revoked.is_(True)),
         "fcm_valid": count(D.fcm_status == "valid", D.revoked.is_(False)),
         "app_versions": dist(D.app_version), "release_channels": dist(D.release_channel),
         "definitions": {"active": f"seen in the last {ACTIVE_DAYS} days and not revoked",
@@ -141,7 +149,7 @@ def list_devices(
     app_version: str | None = Query(None, max_length=50),
     release_channel: str | None = Query(None, max_length=20),
     status: Literal["active", "inactive", "revoked"] | None = None,
-    integrity: Literal["verified", "unverified", "failed"] | None = None,
+    certificate: Literal["match", "mismatch", "not_reported", "unconfigured", "na"] | None = None,
     fcm: Literal["valid", "invalid", "none"] | None = None,
     registered_from: datetime | None = None, registered_to: datetime | None = None,
 ) -> dict:
@@ -158,8 +166,8 @@ def list_devices(
         conds.append(D.app_version == app_version)
     if release_channel:
         conds.append(D.release_channel == release_channel)
-    if integrity:
-        conds.append(D.integrity_status == integrity)
+    if certificate:
+        conds.append(D.cert_signal == certificate)
     if fcm:
         conds.append(D.fcm_status == fcm)
     cutoff = _now() - timedelta(days=ACTIVE_DAYS)

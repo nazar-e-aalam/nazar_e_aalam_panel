@@ -55,19 +55,10 @@ class Code:
     FIREBASE_WRONG_PROJECT = "firebase_wrong_project"
     FIREBASE_WRONG_PROVIDER = "firebase_wrong_provider"
     FIREBASE_UNAVAILABLE = "firebase_verification_unavailable"
-    # attestation
-    INTEGRITY_REQUIRED = "integrity_token_required"
-    INTEGRITY_INVALID = "integrity_token_invalid"
-    INTEGRITY_FAILED = "integrity_verdict_failed"
-    INTEGRITY_REPLAY = "integrity_replay"
-    INTEGRITY_CHALLENGE_INVALID = "integrity_challenge_invalid"
-    INTEGRITY_UNAVAILABLE = "integrity_verification_unavailable"
-    CHANNEL_NOT_ALLOWED = "release_channel_not_allowed"
     # device
     IDENTITY_CONFLICT = "device_identity_conflict"
     DEVICE_REVOKED = "device_revoked"
     DEVICE_NOT_FOUND = "device_not_found"
-    INTEGRITY_REFRESH_REQUIRED = "integrity_refresh_required"
     # sessions
     ACCESS_TOKEN_MISSING = "access_token_missing"
     ACCESS_TOKEN_INVALID = "access_token_invalid"

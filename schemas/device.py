@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from services.cert_signal import normalize_many
 
 Platform = Literal["android", "ios"]
 Channel = Literal["play_store", "github_apk", "dev", "app_store"]
@@ -12,10 +14,6 @@ Channel = Literal["play_store", "github_apk", "dev", "app_store"]
 
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="ignore", str_strip_whitespace=True)
-
-
-class ChallengeRequest(_Strict):
-    platform: Platform
 
 
 class ScreenInfo(_Strict):
@@ -39,27 +37,45 @@ class DeviceInfo(_Strict):
 class AppInfo(_Strict):
     version: str = Field(min_length=1, max_length=50)
     build_number: str | None = Field(default=None, max_length=30)
+    # ADVISORY, client-reported. Hex (colons ok) or base64; a string or a list. Never trusted as proof.
+    signing_cert_sha256: list[str] | None = None
+    build_mode: Literal["debug", "profile", "release"] | None = None
+
+    @field_validator("signing_cert_sha256", mode="before")
+    @classmethod
+    def _certs(cls, v: Any) -> list[str] | None:
+        return normalize_many(v) or None
+
+    @field_validator("build_mode", mode="before")
+    @classmethod
+    def _mode(cls, v: Any) -> Any:
+        v = v.strip().lower() if isinstance(v, str) else None
+        return v if v in ("debug", "profile", "release") else None
 
 
 class RegisterRequest(_Strict):
     installation_uuid: str = Field(min_length=16, max_length=64, pattern=r"^[A-Za-z0-9._-]+$")
     platform: Platform
     release_channel: Channel
-    challenge: str | None = Field(default=None, min_length=16, max_length=128)
-    integrity_token: str | None = Field(default=None, min_length=20, max_length=20000)
-    app_check_token: str | None = Field(default=None, min_length=20, max_length=4096)
     device: DeviceInfo = DeviceInfo()
     app: AppInfo
     locale: str | None = Field(default=None, max_length=35)
     timezone: str | None = Field(default=None, max_length=64)
-    fcm_token: str | None = Field(default=None, min_length=20, max_length=4096)
+    # Optional and independent of auth: a malformed/blank value is dropped (never a 422) and reported
+    # back as fcm.status="ignored".
+    fcm_token: str | None = None
+    fcm_token_rejected: bool = Field(default=False, exclude=True)
 
-    @field_validator("fcm_token")
-    @classmethod
-    def _no_ws(cls, v: str | None) -> str | None:
-        if v is not None and any(c.isspace() for c in v):
-            raise ValueError("fcm_token must not contain whitespace")
-        return v
+    @model_validator(mode="after")
+    def _fcm(self) -> "RegisterRequest":
+        t = self.fcm_token
+        if t is not None:
+            t = t.strip()
+            if not (20 <= len(t) <= 4096) or any(c.isspace() for c in t):
+                self.fcm_token_rejected = bool(t)
+                t = None
+        self.fcm_token = t or None
+        return self
 
 
 class RefreshBody(_Strict):

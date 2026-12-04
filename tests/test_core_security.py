@@ -69,49 +69,61 @@ def test_firebase_rejects_alg_none_and_garbage(keys):
 
 
 def test_normalize_digest_variants():
-    from services.play_integrity import normalize_digest
+    from services.cert_signal import normalize_digest
     raw = bytes(range(32))
     h = raw.hex()
     assert normalize_digest(h) == h
     assert normalize_digest(":".join(h[i:i + 2] for i in range(0, 64, 2)).upper()) == h
     assert normalize_digest(base64.urlsafe_b64encode(raw).decode().rstrip("=")) == h
+    for bad in [None, 5, "", "abc", "zz" * 32, "A" * 300]:
+        assert normalize_digest(bad) is None
 
 
-def _payload(**kw):
-    now = int(time.time() * 1000)
-    p = {"requestDetails": {"requestHash": "chal", "requestPackageName": "com.fazilshah.nazareaalam", "timestampMillis": str(now)},
-         "appIntegrity": {"packageName": "com.fazilshah.nazareaalam", "appRecognitionVerdict": "PLAY_RECOGNIZED", "certificateSha256Digest": [base64.urlsafe_b64encode(bytes(32)).decode().rstrip("=")]},
-         "deviceIntegrity": {"deviceRecognitionVerdict": ["MEETS_DEVICE_INTEGRITY"]}, "accountDetails": {"appLicensingVerdict": "LICENSED"}}
-    for k, v in kw.items():
-        p[k].update(v)
-    return p
+def test_normalize_many_is_tolerant_and_bounded():
+    from services.cert_signal import MAX_REPORTED, normalize_many
+    h = bytes(32).hex()
+    assert normalize_many(h) == [h]
+    assert normalize_many([h, h.upper(), "junk", 3]) == [h]
+    assert normalize_many({"a": 1}) == []
+    assert len(normalize_many([bytes([i] * 32).hex() for i in range(20)])) == MAX_REPORTED
 
 
-def _policy():
-    from services.play_integrity import Policy
-    return Policy("play", "android", {bytes(32).hex()}, require_play_recognized=True, require_licensed=True)
+@pytest.fixture
+def certs(monkeypatch):
+    from config import ENV
+    monkeypatch.setattr(ENV, "PLAY_STORE_CERT_SHA256", bytes([1] * 32).hex(), raising=False)
+    monkeypatch.setattr(ENV, "GITHUB_APK_CERT_SHA256", bytes([2] * 32).hex(), raising=False)
+    monkeypatch.setattr(ENV, "DEV_CERT_SHA256", "", raising=False)
 
 
-PKG = "com.fazilshah.nazareaalam"
+def test_cert_signal_states(certs):
+    from services.cert_signal import evaluate
+    play, gh, other = bytes([1] * 32).hex(), bytes([2] * 32).hex(), bytes([9] * 32).hex()
+    assert evaluate("android", "play_store", [play])["status"] == "match"
+    assert evaluate("android", "play_store", [other])["status"] == "mismatch"
+    assert evaluate("android", "play_store", [])["status"] == "not_reported"
+    assert evaluate("android", "dev", [other])["status"] == "unconfigured"
+    assert evaluate("ios", "app_store", [play])["status"] == "na"
+    # a GitHub cert claimed as a Play build is a mismatch, and we say which channel it matched
+    r = evaluate("android", "play_store", [gh])
+    assert r["status"] == "mismatch" and r["matched_channel"] == "github_apk"
 
 
-def test_play_payload_accepts_good():
-    from services.play_integrity import evaluate_play_payload
-    assert evaluate_play_payload(_payload(), _policy(), expected_challenge="chal", package_name=PKG).ok
-
-
-@pytest.mark.parametrize("patch,reason", [
-    ({"requestDetails": {"requestHash": "other"}}, "request_binding_mismatch"),
-    ({"appIntegrity": {"appRecognitionVerdict": "UNRECOGNIZED_VERSION"}}, "app_not_play_recognized"),
-    ({"appIntegrity": {"certificateSha256Digest": [base64.urlsafe_b64encode(b"x" * 32).decode()]}}, "signing_certificate_mismatch"),
-    ({"deviceIntegrity": {"deviceRecognitionVerdict": []}}, "device_integrity_failed"),
-    ({"accountDetails": {"appLicensingVerdict": "UNLICENSED"}}, "not_licensed"),
-    ({"requestDetails": {"timestampMillis": "1"}}, "token_stale"),
-])
-def test_play_payload_rejections(patch, reason):
-    from services.play_integrity import evaluate_play_payload
-    v = evaluate_play_payload(_payload(**patch), _policy(), expected_challenge="chal", package_name=PKG)
-    assert not v.ok and any(r.startswith(reason) for r in v.reasons)
+def test_register_schema_is_tolerant_and_ignores_legacy_fields():
+    pytest.importorskip("email_validator")  # schemas/__init__ pulls in EmailStr models
+    from schemas.device import RegisterRequest
+    base = {"installation_uuid": "a" * 32, "platform": "android", "release_channel": "dev", "app": {"version": "1.0.0"}}
+    legacy = {**base, "integrity_token": "x" * 50, "challenge": "y" * 30, "app_check_token": "z" * 30}
+    assert RegisterRequest(**legacy).fcm_token is None  # legacy fields silently ignored
+    bad = RegisterRequest(**{**base, "fcm_token": "short"})
+    assert bad.fcm_token is None and bad.fcm_token_rejected
+    assert RegisterRequest(**{**base, "fcm_token": "t" * 40}).fcm_token == "t" * 40
+    assert RegisterRequest(**{**base, "fcm_token": "   "}).fcm_token is None
+    h = bytes(32).hex()
+    r = RegisterRequest(**{**base, "app": {"version": "1", "signing_cert_sha256": [h.upper(), "junk"], "build_mode": "DEBUG"}})
+    assert r.app.signing_cert_sha256 == [h] and r.app.build_mode == "debug"
+    r = RegisterRequest(**{**base, "app": {"version": "1", "signing_cert_sha256": "nonsense", "build_mode": "weird"}})
+    assert r.app.signing_cert_sha256 is None and r.app.build_mode is None
 
 
 def test_client_ip_ignores_spoofed_xff_from_untrusted_peer(monkeypatch):
