@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import ipaddress
+import logging
+import threading
+import time
 from datetime import datetime, timedelta
 from typing import Any
 
@@ -14,8 +18,16 @@ from database.models import LocationCache, User
 from dependencies.auth import get_current_user
 
 router = APIRouter(prefix="/location", tags=["location"])
+log = logging.getLogger(__name__)
 
 _CACHE_TTL = timedelta(days=7)
+
+# Nominatim requires a User-Agent that identifies the app.
+_HEADERS = {"User-Agent": "NazarEAalam/1.0 (+https://nazareaalam.dpdns.org)"}
+_IP_CACHE_SECONDS = 24 * 3600
+_ip_cache: dict[str, tuple[float, dict[str, Any]]] = {}  # saves the ipwho.is daily quota
+_nominatim_lock = threading.Lock()
+_nominatim_last = 0.0
 
 
 def _round_grid(lat: float, lon: float, decimals: int = 3) -> tuple[float, float]:
@@ -24,69 +36,80 @@ def _round_grid(lat: float, lon: float, decimals: int = 3) -> tuple[float, float
 
 
 def _client_ip(request: Request) -> str | None:
-    xff = request.headers.get("x-forwarded-for")
-    if xff:
-        return xff.split(",")[0].strip()
+    # Uvicorn (--proxy-headers) sets this from our own Nginx. Never read X-Forwarded-For: visitors can forge it.
     return request.client.host if request.client else None
 
 
-def _fetch_reverse_geocode(lat: float, lon: float) -> dict[str, Any]:
-    """
-    Call BigDataCloud's free reverse geocode endpoint.
-    Returns a normalised dict, or raises HTTPException on failure.
-    """
-    url = "https://api.bigdatacloud.net/data/reverse-geocode-client"
-    params = {
-        "latitude": lat,
-        "longitude": lon,
-        "localityLanguage": "en",
-    }
+def _is_public_ip(ip: str | None) -> bool:
     try:
-        r = requests.get(url, params=params, timeout=10)
-        r.raise_for_status()
-        d = r.json()
-    except requests.RequestException as exc:
-        raise HTTPException(
-            status.HTTP_502_BAD_GATEWAY,
-            f"Reverse-geocoding service unreachable: {exc}",
-        ) from exc
+        return ipaddress.ip_address(ip or "").is_global
+    except ValueError:
+        return False
 
+
+def _get_json(url: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    try:
+        r = requests.get(url, params=params, headers=_HEADERS, timeout=10)
+        r.raise_for_status()
+        return r.json()
+    except (requests.RequestException, ValueError) as exc:
+        log.warning("location lookup failed: %s", exc)
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Location service unavailable.") from None
+
+
+def _fetch_reverse_geocode(lat: float, lon: float) -> dict[str, Any]:
+    """Coordinates -> place, from OpenStreetMap Nominatim (at most 1 request per second)."""
+    global _nominatim_last
+    # Do not queue requests: if one is running or was made less than a second ago, ask the caller to retry.
+    if not _nominatim_lock.acquire(blocking=False):
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Location service is busy, try again.")
+    try:
+        if time.monotonic() - _nominatim_last < 1.0:
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Location service is busy, try again.")
+        _nominatim_last = time.monotonic()
+        d = _get_json(
+            "https://nominatim.openstreetmap.org/reverse",
+            {"format": "jsonv2", "lat": lat, "lon": lon, "zoom": 14, "accept-language": "en"},
+        )
+    finally:
+        _nominatim_lock.release()
+
+    a = d.get("address") or {}
     return {
-        "city": d.get("city") or d.get("locality"),
-        "state": d.get("principalSubdivision"),
-        "country": d.get("countryName"),
-        "country_code": d.get("countryCode"),
-        "postcode": d.get("postcode"),
-        "formatted_address": d.get("localityInfo", {})
-        .get("administrative", [{}])[-1]
-        .get("name"),
-        "source": "bigdatacloud",
+        "city": a.get("city") or a.get("town") or a.get("village") or a.get("county"),
+        "state": a.get("state"),
+        "country": a.get("country"),
+        "country_code": (a.get("country_code") or "").upper() or None,
+        "postcode": a.get("postcode"),
+        "formatted_address": d.get("display_name"),
+        "source": "nominatim",
     }
 
 
 def _fetch_ip_location(ip: str) -> dict[str, Any]:
-    """BigDataCloud also exposes an IP-based lookup — same endpoint, no coords."""
-    url = "https://api.bigdatacloud.net/data/reverse-geocode-client"
-    params = {"ip": ip, "localityLanguage": "en"}
-    try:
-        r = requests.get(url, params=params, timeout=10)
-        r.raise_for_status()
-        d = r.json()
-    except requests.RequestException as exc:
-        raise HTTPException(
-            status.HTTP_502_BAD_GATEWAY,
-            f"IP lookup service unreachable: {exc}",
-        ) from exc
+    """IP address -> approximate place, from ipwho.is."""
+    hit = _ip_cache.get(ip)
+    if hit and time.monotonic() - hit[0] < _IP_CACHE_SECONDS:
+        return hit[1]
 
-    return {
-        "city": d.get("city") or d.get("locality"),
-        "state": d.get("principalSubdivision"),
-        "country": d.get("countryName"),
-        "country_code": d.get("countryCode"),
-        "postcode": d.get("postcode"),
+    d = _get_json(f"https://ipwho.is/{ip}")
+    if not d.get("success"):
+        log.warning("ipwho.is refused the lookup: %s", d.get("message"))
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Location service unavailable.")
+
+    data = {
+        "city": d.get("city"),
+        "state": d.get("region"),
+        "country": d.get("country"),
+        "country_code": d.get("country_code"),
+        "postcode": d.get("postal"),
         "formatted_address": None,
         "source": "ip",
     }
+    if len(_ip_cache) >= 5000:
+        _ip_cache.clear()
+    _ip_cache[ip] = (time.monotonic(), data)
+    return data
 
 
 @router.get("/get")
@@ -101,7 +124,7 @@ def get_location(
 
     Resolution order:
       1. If lat/lon given → check LocationCache (grid-rounded) → return if fresh.
-      2. Otherwise → call BigDataCloud reverse-geocode → cache → return.
+      2. Otherwise → call Nominatim reverse-geocode → cache → return.
       3. If neither lat/lon nor IP available → 400.
     """
     if ENV.RATE_LIMIT_ENABLED:
@@ -179,7 +202,7 @@ def get_location(
         }
 
     ip = _client_ip(request)
-    if ip:
+    if _is_public_ip(ip):
         data = _fetch_ip_location(ip)
         return {
             "lat": None,
