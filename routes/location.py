@@ -94,7 +94,6 @@ def get_location(
     lat: float | None = Query(None, ge=-90, le=90),
     lon: float | None = Query(None, ge=-180, le=180),
     request: Request = None,
-    user: User = Depends(get_current_user),
     session: Session = Depends(db.get_db),
 ):
     """
