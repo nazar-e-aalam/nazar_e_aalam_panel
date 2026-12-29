@@ -103,6 +103,8 @@ def _fetch_ip_location(ip: str) -> dict[str, Any]:
         "country": d.get("country"),
         "country_code": d.get("country_code"),
         "postcode": d.get("postal"),
+        'lat': d.get('latitude'),
+        'lon': d.get('longitude'),
         "formatted_address": None,
         "source": "ip",
     }
