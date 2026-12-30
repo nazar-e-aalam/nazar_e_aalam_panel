@@ -5,21 +5,66 @@
   const NS = (root.NazarSupport = root.NazarSupport || {});
 
   const ISSUE_TYPES = [
-    { value: "bug", label: "Bug", desc: "An unexpected problem or behavior", color: "d73a4a" },
-    { value: "enhancement", label: "Feature", desc: "A request, idea, or new functionality", color: "0e8a16" },
-    { value: "content-correction", label: "Content Correction", desc: "Quran, dua, dhikr, or prayer accuracy", color: "fbca04" },
-    { value: "crash-report", label: "Crash Report", desc: "Application crash or stack trace", color: "b60205" },
-    { value: "other", label: "Task / Other", desc: "General support task or inquiry", color: "6e7781" },
+    {
+      value: "bug",
+      label: "Bug",
+      desc: "An unexpected problem or behavior",
+      color: "d73a4a",
+    },
+    {
+      value: "enhancement",
+      label: "Feature",
+      desc: "A request, idea, or new functionality",
+      color: "0e8a16",
+    },
+    {
+      value: "content-correction",
+      label: "Content Correction",
+      desc: "Quran, dua, dhikr, or prayer accuracy",
+      color: "fbca04",
+    },
+    {
+      value: "crash-report",
+      label: "Crash Report",
+      desc: "Application crash or stack trace",
+      color: "b60205",
+    },
+    {
+      value: "other",
+      label: "Task / Other",
+      desc: "General support task or inquiry",
+      color: "6e7781",
+    },
   ];
 
   const PLATFORMS = [
-    { value: "android", label: "Android", desc: "Android mobile client", color: "3ddc84" },
-    { value: "ios", label: "iOS", desc: "iOS / iPadOS client", color: "0a84ff" },
+    {
+      value: "android",
+      label: "Android",
+      desc: "Android mobile client",
+      color: "3ddc84",
+    },
+    {
+      value: "ios",
+      label: "iOS",
+      desc: "iOS / iPadOS client",
+      color: "0a84ff",
+    },
   ];
 
   const CHANNELS = [
-    { value: "production", label: "Production", desc: "Live store release", color: "0052cc" },
-    { value: "development", label: "Development", desc: "Staging / QA build", color: "d93f0b" },
+    {
+      value: "production",
+      label: "Production",
+      desc: "Live store release",
+      color: "0052cc",
+    },
+    {
+      value: "development",
+      label: "Development",
+      desc: "Staging / QA build",
+      color: "d93f0b",
+    },
   ];
 
   const SORT_OPTIONS = [
@@ -45,7 +90,13 @@
     automated: "6e7781",
   };
 
-  function computePreviewLabels({ category, platform, release_channel, severity, explicit }) {
+  function computePreviewLabels({
+    category,
+    platform,
+    release_channel,
+    severity,
+    explicit,
+  }) {
     const catMap = {
       bug: "bug",
       feature: "enhancement",
@@ -69,13 +120,23 @@
     const f = NS.state.filters;
     const chips = [];
     if (f.q) chips.push({ key: "q", label: `Search: "${f.q}"` });
-    f.labels.forEach((l) => chips.push({ key: "label", val: l, label: `label:${l}` }));
+    f.labels.forEach((l) =>
+      chips.push({ key: "label", val: l, label: `label:${l}` }),
+    );
     if (f.author) chips.push({ key: "author", label: `author:${f.author}` });
-    if (f.assignee) chips.push({ key: "assignee", label: `assignee:${f.assignee}` });
-    if (f.milestone) chips.push({ key: "milestone", label: `milestone:${f.milestone === "none" ? "none" : "#" + f.milestone}` });
-    if (f.issue_type) chips.push({ key: "issue_type", label: `type:${f.issue_type}` });
-    if (f.platform) chips.push({ key: "platform", label: `platform:${f.platform}` });
-    if (f.channel) chips.push({ key: "channel", label: `channel:${f.channel}` });
+    if (f.assignee)
+      chips.push({ key: "assignee", label: `assignee:${f.assignee}` });
+    if (f.milestone)
+      chips.push({
+        key: "milestone",
+        label: `milestone:${f.milestone === "none" ? "none" : "#" + f.milestone}`,
+      });
+    if (f.issue_type)
+      chips.push({ key: "issue_type", label: `type:${f.issue_type}` });
+    if (f.platform)
+      chips.push({ key: "platform", label: `platform:${f.platform}` });
+    if (f.channel)
+      chips.push({ key: "channel", label: `channel:${f.channel}` });
     if (!chips.length) return "";
     return (
       `<div class="sr-active-filters">` +
@@ -107,7 +168,9 @@
     const f = NS.state.filters;
     NS.syncUrl("replace");
     const canBulk =
-      NS.perm("support:close") || NS.perm("support:write") || NS.perm("support:labels");
+      NS.perm("support:close") ||
+      NS.perm("support:write") ||
+      NS.perm("support:labels");
 
     bodyEl.innerHTML =
       `<div class="sr-toolbar">` +
@@ -159,9 +222,9 @@
       if (selectAllEl) {
         const visibleNums = currentItems.map((x) => x.number);
         selectAllEl.checked =
-          visibleNums.length > 0 && visibleNums.every((n) => NS.state.selected.has(n));
-        selectAllEl.indeterminate =
-          selCount > 0 && !selectAllEl.checked;
+          visibleNums.length > 0 &&
+          visibleNums.every((n) => NS.state.selected.has(n));
+        selectAllEl.indeterminate = selCount > 0 && !selectAllEl.checked;
       }
       if (!canBulk || selCount === 0) {
         bulkHost.hidden = true;
@@ -187,39 +250,43 @@
         `</div>` +
         `</div>`;
 
-      bulkHost.querySelector("[data-bulk-clear]")?.addEventListener("click", () => {
-        NS.state.selected.clear();
-        rowsEl.querySelectorAll("[data-row-check]").forEach((cb) => {
-          cb.checked = false;
-          cb.closest(".sr-issue-row")?.classList.remove("is-selected");
-        });
-        updateBulkBar();
-      });
-
-      bulkHost.querySelector("[data-bulk-labels]")?.addEventListener("click", async (e) => {
-        const anchor = e.currentTarget;
-        try {
-          const allLabels = await NS.api.getAllLabels();
-          NS.ui.openPopover({
-            anchor,
-            title: "Add labels to selected",
-            items: allLabels.map((l) => ({
-              value: l.name,
-              label: l.name,
-              desc: l.description || "",
-              color: l.color,
-            })),
-            selected: [],
-            multi: true,
-            async onApply(chosen) {
-              if (!chosen.length) return;
-              await runBulk("add_labels", chosen);
-            },
+      bulkHost
+        .querySelector("[data-bulk-clear]")
+        ?.addEventListener("click", () => {
+          NS.state.selected.clear();
+          rowsEl.querySelectorAll("[data-row-check]").forEach((cb) => {
+            cb.checked = false;
+            cb.closest(".sr-issue-row")?.classList.remove("is-selected");
           });
-        } catch (err) {
-          NS.toast(err.message || "Could not load labels", true);
-        }
-      });
+          updateBulkBar();
+        });
+
+      bulkHost
+        .querySelector("[data-bulk-labels]")
+        ?.addEventListener("click", async (e) => {
+          const anchor = e.currentTarget;
+          try {
+            const allLabels = await NS.api.getAllLabels();
+            NS.ui.openPopover({
+              anchor,
+              title: "Add labels to selected",
+              items: allLabels.map((l) => ({
+                value: l.name,
+                label: l.name,
+                desc: l.description || "",
+                color: l.color,
+              })),
+              selected: [],
+              multi: true,
+              async onApply(chosen) {
+                if (!chosen.length) return;
+                await runBulk("add_labels", chosen);
+              },
+            });
+          } catch (err) {
+            NS.toast(err.message || "Could not load labels", true);
+          }
+        });
 
       bulkHost.querySelectorAll("[data-bulk-act]").forEach((btn) => {
         btn.addEventListener("click", () => runBulk(btn.dataset.bulkAct, []));
@@ -234,7 +301,9 @@
         const okCount = (res.succeeded || []).length;
         const failCount = (res.failed || []).length;
         if (okCount) {
-          NS.toast(`Updated ${okCount} issue${okCount === 1 ? "" : "s"}${failCount ? ` (${failCount} failed)` : ""}`);
+          NS.toast(
+            `Updated ${okCount} issue${okCount === 1 ? "" : "s"}${failCount ? ` (${failCount} failed)` : ""}`,
+          );
         } else if (failCount) {
           NS.toast(res.failed[0].error || "Bulk update failed", true);
         }
@@ -280,7 +349,9 @@
         if (!currentItems.length) {
           const hasFilters = NS.activeFilterCount() > 0;
           rowsEl.innerHTML = NS.ui.emptyState(
-            hasFilters ? "No issues match your filters" : `No ${f.state} issues`,
+            hasFilters
+              ? "No issues match your filters"
+              : `No ${f.state} issues`,
             hasFilters
               ? "Try adjusting search terms or clearing active filters."
               : "Repository issues reported from admin or sync appear here.",
@@ -289,10 +360,12 @@
               : "",
             "issue-open",
           );
-          rowsEl.querySelector("#sr-empty-clear")?.addEventListener("click", () => {
-            NS.resetFilters();
-            renderGithubIssues(bodyEl, gen);
-          });
+          rowsEl
+            .querySelector("#sr-empty-clear")
+            ?.addEventListener("click", () => {
+              NS.resetFilters();
+              renderGithubIssues(bodyEl, gen);
+            });
         } else {
           rowsEl.innerHTML = currentItems
             .map((it) => {
@@ -301,10 +374,14 @@
               if (it.state === "closed" && it.closed_at) {
                 subBits.push(`closed ${NS.ui.relTime(it.closed_at)}`);
               } else {
-                subBits.push(`opened ${NS.ui.relTime(it.created_at)} by ${it.user?.login || "unknown"}`);
+                subBits.push(
+                  `opened ${NS.ui.relTime(it.created_at)} by ${it.user?.login || "unknown"}`,
+                );
               }
               if (it.milestone?.title) {
-                subBits.push(`${ic("milestone", "sr-ic-sm")} ${esc(it.milestone.title)}`);
+                subBits.push(
+                  `${ic("milestone", "sr-ic-sm")} ${esc(it.milestone.title)}`,
+                );
               }
               return (
                 `<div class="sr-issue-row ${canBulk ? "" : "no-check"} ${checked ? "is-selected" : ""}">` +
@@ -314,14 +391,19 @@
                 issueStateIcon(it) +
                 `<div class="sr-issue-body">` +
                 `<div class="sr-issue-title-line">` +
-                (it.pinned ? `<span title="Pinned issue" style="color:var(--sr-accent)">${ic("pin", "sr-ic-sm")}</span>` : "") +
+                (it.pinned
+                  ? `<span title="Pinned issue" style="color:var(--sr-accent)">${ic("pin", "sr-ic-sm")}</span>`
+                  : "") +
                 `<button type="button" class="sr-issue-title" data-open-issue="${it.number}">${esc(it.title)}</button>` +
                 `<span class="sr-issue-labels">${(it.labels || []).map((l) => NS.ui.labelChip(l)).join("")}</span>` +
                 `</div>` +
                 `<div class="sr-issue-sub">${subBits.join(" · ")}</div>` +
                 `</div>` +
                 `<div class="sr-issue-right">` +
-                `<div class="sr-avatar-stack">${(it.assignees || []).slice(0, 3).map((u) => NS.ui.avatar(u)).join("")}</div>` +
+                `<div class="sr-avatar-stack">${(it.assignees || [])
+                  .slice(0, 3)
+                  .map((u) => NS.ui.avatar(u))
+                  .join("")}</div>` +
                 (it.comments > 0
                   ? `<span class="sr-comment-pill" title="${it.comments} comments">${ic("comment", "sr-ic-sm")} ${it.comments}</span>`
                   : "") +
@@ -394,7 +476,10 @@
         });
         rowsEl.querySelectorAll("[data-row-check]").forEach((cb) => {
           cb.checked = selectAllEl.checked;
-          cb.closest(".sr-issue-row")?.classList.toggle("is-selected", cb.checked);
+          cb.closest(".sr-issue-row")?.classList.toggle(
+            "is-selected",
+            cb.checked,
+          );
         });
         updateBulkBar();
       });
@@ -436,10 +521,12 @@
       });
     });
 
-    bodyEl.querySelector("[data-clear-filters]")?.addEventListener("click", () => {
-      NS.resetFilters();
-      renderGithubIssues(bodyEl, gen);
-    });
+    bodyEl
+      .querySelector("[data-clear-filters]")
+      ?.addEventListener("click", () => {
+        NS.resetFilters();
+        renderGithubIssues(bodyEl, gen);
+      });
     bodyEl.querySelectorAll("[data-chip-key]").forEach((b) => {
       b.addEventListener("click", () => {
         const key = b.dataset.chipKey;
@@ -484,8 +571,16 @@
           try {
             const users = await NS.api.getAllAssignees();
             const items = [
-              { value: "none", label: "Unassigned", desc: "Issues without assignees" },
-              ...users.map((u) => ({ value: u.login, label: u.login, avatar: u })),
+              {
+                value: "none",
+                label: "Unassigned",
+                desc: "Issues without assignees",
+              },
+              ...users.map((u) => ({
+                value: u.login,
+                label: u.login,
+                avatar: u,
+              })),
             ];
             NS.ui.openPopover({
               anchor: trigger,
@@ -513,7 +608,10 @@
             NS.ui.openPopover({
               anchor: trigger,
               title: "Filter by author",
-              items: knownAuthors.map((login) => ({ value: login, label: login })),
+              items: knownAuthors.map((login) => ({
+                value: login,
+                label: login,
+              })),
               selected: f.author ? [f.author] : [],
               onChange(val) {
                 f.author = val;
@@ -681,8 +779,12 @@
               `<div class="sr-issue-title-line">` +
               `<button type="button" class="sr-issue-title" data-open-ticket="${esc(t.id)}">${esc(t.title)}</button>` +
               NS.ui.badge(t.status.replace("_", " "), variant) +
-              (t.awaiting_response ? NS.ui.badge("Needs reply", "danger") : "") +
-              (t.github_number ? `<span class="sr-badge sr-badge-neutral sr-mono">#${t.github_number}</span>` : "") +
+              (t.awaiting_response
+                ? NS.ui.badge("Needs reply", "danger")
+                : "") +
+              (t.github_number
+                ? `<span class="sr-badge sr-badge-neutral sr-mono">#${t.github_number}</span>`
+                : "") +
               `</div>` +
               `<div class="sr-issue-sub">` +
               `${esc(t.category)} · created ${NS.ui.relTime(t.created_at)} · ${t.message_count ?? 0} messages` +
@@ -750,34 +852,132 @@
   async function renderCrashDetail(content, id, gen) {
     const esc = NS.esc;
     const ic = NS.ui.ic;
-    content.innerHTML = `<section class="sr-crash-page"><div class="sr-crash-toolbar"><button class="sr-btn" data-back>${ic('chevron-left')} Crash groups</button><span class="sr-muted">Reliability / Crash details</span></div><div data-crash-main>Loading crash details…</div></section>`;
-    const page = content.firstElementChild, host = page.querySelector('[data-crash-main]');
+    content.innerHTML = `<section class="sr-crash-page"><div class="sr-crash-toolbar"><button class="sr-btn" data-back>${ic("chevron-left")} Crash groups</button><span class="sr-muted">Reliability / Crash details</span></div><div data-crash-main>Loading crash details…</div></section>`;
+    const page = content.firstElementChild,
+      host = page.querySelector("[data-crash-main]");
     const active = () => page.isConnected && NS.isCurrent(gen);
-    let c, data, skip=0, selected=0, busy=false;
-    const limit=20;
-    const trace = event => (event?.stack || []).map((f,i)=>`#${i} ${f.symbol} (${f.file}${f.line ? ':'+f.line : ''}${f.column ? ':'+f.column : ''})`).join('\n');
-    const fields = obj => Object.entries(obj||{}).map(([k,v])=>`<div><small>${esc(k.replaceAll('_',' '))}</small><strong>${esc(String(v))}</strong></div>`).join('');
+    let c,
+      data,
+      skip = 0,
+      selected = 0,
+      busy = false;
+    const limit = 20;
+    const trace = (event) =>
+      (event?.stack || [])
+        .map(
+          (f, i) =>
+            `#${i} ${f.symbol} (${f.file}${f.line ? ":" + f.line : ""}${f.column ? ":" + f.column : ""})`,
+        )
+        .join("\n");
+    const fields = (obj) =>
+      Object.entries(obj || {})
+        .map(
+          ([k, v]) =>
+            `<div><small>${esc(k.replaceAll("_", " "))}</small><strong>${esc(String(v))}</strong></div>`,
+        )
+        .join("");
     function draw() {
-      const event=data.items[selected];
-      host.innerHTML=`<div class="sr-crash-heading"><div><span class="sr-crash-critical">Critical exception</span><h1>${esc(c.exception)}</h1><p class="sr-mono">${esc(c.frame)}</p><p class="sr-muted">First seen ${esc(NS.ui.fullTime(c.created_at))}</p></div><div class="sr-crash-toolbar">${c.github_number?`<button class="sr-btn" data-github>GitHub #${esc(String(c.github_number))}</button>`:NS.perm('support:write')?'<button class="sr-btn sr-btn-primary" data-publish>Publish to GitHub</button>':''}<button class="sr-btn" data-refresh>Refresh</button></div></div><div class="sr-crash-metrics">${fields({'Occurrences':data.occurrences,'Recorded events':data.recorded_events,'Affected users (recorded)':data.affected_users_recorded,'Release':c.version})}</div><div class="sr-crash-layout"><section class="sr-crash-card"><div class="sr-crash-toolbar"><h2>Stack trace</h2>${event?'<button class="sr-btn sr-btn-sm" data-copy>Copy stack</button><button class="sr-btn sr-btn-sm" data-export>Export JSON</button>':''}</div>${event?`<div class="sr-crash-toolbar sr-crash-event-nav"><button class="sr-btn" data-prev ${skip===0&&selected===0?'disabled':''}>Previous</button><select class="sr-input" data-event aria-label="Select occurrence">${data.items.map((v,i)=>`<option value="${i}" ${i===selected?'selected':''}>Event ${skip+i+1} · ${esc(NS.ui.fullTime(v.created_at))}</option>`).join('')}</select><button class="sr-btn" data-next ${selected===data.items.length-1&&skip+data.items.length>=data.recorded_events?'disabled':''}>Next</button></div><div class="sr-crash-stack">${(event.stack||[]).map((f,i)=>`<div class="sr-crash-frame"><span class="sr-muted">#${i}</span><div><strong>${esc(f.symbol)}</strong><code>${esc(f.file)}${f.line?':'+esc(String(f.line)):''}${f.column?':'+esc(String(f.column)):''}</code></div></div>`).join('')||'<div class="sr-crash-empty"><strong>No stack frames recorded</strong><p>This event did not include a stack trace. Device information is still available.</p></div>'}</div>`:'<p>No diagnostic events recorded.</p>'}</section><section class="sr-crash-card sr-crash-device"><h2>Device & application</h2><div class="sr-crash-fields">${fields(event?.diagnostics)||'<p>No device information recorded.</p>'}</div>${event?`<p class="sr-muted sr-mono">Event ${esc(event.event_id)}</p>`:''}<p class="sr-muted sr-mono">Group ${esc(id)}</p></section></div>`;
+      const event = data.items[selected];
+      host.innerHTML = `<div class="sr-crash-heading"><div><span class="sr-crash-critical">Critical exception</span><h1>${esc(c.exception)}</h1><p class="sr-mono">${esc(c.frame)}</p><p class="sr-muted">First seen ${esc(NS.ui.fullTime(c.created_at))}</p></div><div class="sr-crash-toolbar">${c.github_number ? `<button class="sr-btn" data-github>GitHub #${esc(String(c.github_number))}</button>` : NS.perm("support:write") ? '<button class="sr-btn sr-btn-primary" data-publish>Publish to GitHub</button>' : ""}<button class="sr-btn" data-refresh>Refresh</button></div></div><div class="sr-crash-metrics">${fields({ Occurrences: data.occurrences, "Recorded events": data.recorded_events, "Affected users (recorded)": data.affected_users_recorded, Release: c.version })}</div><div class="sr-crash-layout"><section class="sr-crash-card"><div class="sr-crash-toolbar"><h2>Stack trace</h2>${event ? '<button class="sr-btn sr-btn-sm" data-copy>Copy stack</button><button class="sr-btn sr-btn-sm" data-export>Export JSON</button>' : ""}</div>${event ? `<div class="sr-crash-toolbar sr-crash-event-nav"><button class="sr-btn" data-prev ${skip === 0 && selected === 0 ? "disabled" : ""}>Previous</button><select class="sr-input" data-event aria-label="Select occurrence">${data.items.map((v, i) => `<option value="${i}" ${i === selected ? "selected" : ""}>Event ${skip + i + 1} · ${esc(NS.ui.fullTime(v.created_at))}</option>`).join("")}</select><button class="sr-btn" data-next ${selected === data.items.length - 1 && skip + data.items.length >= data.recorded_events ? "disabled" : ""}>Next</button></div><div class="sr-crash-stack">${(event.stack || []).map((f, i) => `<div class="sr-crash-frame"><span class="sr-muted">#${i}</span><div><strong>${esc(f.symbol)}</strong><code>${esc(f.file)}${f.line ? ":" + esc(String(f.line)) : ""}${f.column ? ":" + esc(String(f.column)) : ""}</code></div></div>`).join("") || '<div class="sr-crash-empty"><strong>No stack frames recorded</strong><p>This event did not include a stack trace. Device information is still available.</p></div>'}</div>` : "<p>No diagnostic events recorded.</p>"}</section><section class="sr-crash-card sr-crash-device"><h2>Device & application</h2><div class="sr-crash-fields">${fields(event?.diagnostics) || "<p>No device information recorded.</p>"}</div>${event ? `<p class="sr-muted sr-mono">Event ${esc(event.event_id)}</p>` : ""}<p class="sr-muted sr-mono">Group ${esc(id)}</p></section></div>`;
     }
     async function load() {
-      if(busy)return; busy=true; host.textContent='Loading crash diagnostics…';
-      try { const result=await NS.api.crashDiagnostics(id,{skip,limit}); if(!active())return; c=result.group; if(!c)throw Error('Crash group not found in current list'); data=result; selected=0; draw(); }
-      catch(err){if(active())host.innerHTML=`<p>${esc(err.message||'Unable to load diagnostics')}</p><button class="sr-btn" data-refresh>Retry</button>`;} finally{busy=false;}
+      if (busy) return;
+      busy = true;
+      host.textContent = "Loading crash diagnostics…";
+      try {
+        const result = await NS.api.crashDiagnostics(id, { skip, limit });
+        if (!active()) return;
+        c = result.group;
+        if (!c) throw Error("Crash group not found in current list");
+        data = result;
+        selected = 0;
+        draw();
+      } catch (err) {
+        if (active())
+          host.innerHTML = `<p>${esc(err.message || "Unable to load diagnostics")}</p><button class="sr-btn" data-refresh>Retry</button>`;
+      } finally {
+        busy = false;
+      }
     }
-    page.addEventListener('change',e=>{if(e.target.matches('[data-event]')&&!busy){selected=Number(e.target.value);draw();}});
-    page.addEventListener('click',async e=>{
-      const b=e.target.closest('button');if(!b)return;
-      if(b.hasAttribute('data-back')){NS.state.view='list';NS.state.detail=null;NS.state.source='crashes';NS.renderWorkspace();return;}
-      if(busy)return;
-      if(b.hasAttribute('data-refresh'))await load();
-      else if(b.hasAttribute('data-prev')){if(selected>0){selected--;draw();}else if(skip>0){skip=Math.max(0,skip-limit);await load();if(active()&&data?.items?.length){selected=data.items.length-1;draw();}}}
-      else if(b.hasAttribute('data-next')){if(selected+1<data.items.length){selected++;draw();}else if(skip+data.items.length<data.recorded_events){skip+=limit;await load();}}
-      else if(b.hasAttribute('data-github'))NS.openIssueDetail(c.github_number);
-      else if(b.hasAttribute('data-publish')){busy=true;b.disabled=true;b.textContent='Publishing…';try{const r=await NS.api.publishCrash(id);if(active()){c.github_number=r.github_number;NS.toast('Published GitHub #'+r.github_number);draw();}}catch(err){if(active()){NS.toast(err.message||'Publish failed',true);draw();}}finally{busy=false;}}
-      else if(b.hasAttribute('data-copy')){try{await navigator.clipboard.writeText(trace(data.items[selected]));NS.toast('Stack copied');}catch(_){NS.toast('Clipboard unavailable',true);}}
-      else if(b.hasAttribute('data-export')){const event=data.items[selected];const url=URL.createObjectURL(new Blob([JSON.stringify(event,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='crash-'+event.event_id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    page.addEventListener("change", (e) => {
+      if (e.target.matches("[data-event]") && !busy) {
+        selected = Number(e.target.value);
+        draw();
+      }
+    });
+    page.addEventListener("click", async (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.hasAttribute("data-back")) {
+        NS.state.view = "list";
+        NS.state.detail = null;
+        NS.state.source = "crashes";
+        NS.renderWorkspace();
+        return;
+      }
+      if (busy) return;
+      if (b.hasAttribute("data-refresh")) await load();
+      else if (b.hasAttribute("data-prev")) {
+        if (selected > 0) {
+          selected--;
+          draw();
+        } else if (skip > 0) {
+          skip = Math.max(0, skip - limit);
+          await load();
+          if (active() && data?.items?.length) {
+            selected = data.items.length - 1;
+            draw();
+          }
+        }
+      } else if (b.hasAttribute("data-next")) {
+        if (selected + 1 < data.items.length) {
+          selected++;
+          draw();
+        } else if (skip + data.items.length < data.recorded_events) {
+          skip += limit;
+          await load();
+        }
+      } else if (b.hasAttribute("data-github"))
+        NS.openIssueDetail(c.github_number);
+      else if (b.hasAttribute("data-publish")) {
+        busy = true;
+        b.disabled = true;
+        b.textContent = "Publishing…";
+        try {
+          const r = await NS.api.publishCrash(id);
+          if (active()) {
+            c.github_number = r.github_number;
+            NS.toast("Published GitHub #" + r.github_number);
+            draw();
+          }
+        } catch (err) {
+          if (active()) {
+            NS.toast(err.message || "Publish failed", true);
+            draw();
+          }
+        } finally {
+          busy = false;
+        }
+      } else if (b.hasAttribute("data-copy")) {
+        try {
+          await navigator.clipboard.writeText(trace(data.items[selected]));
+          NS.toast("Stack copied");
+        } catch (_) {
+          NS.toast("Clipboard unavailable", true);
+        }
+      } else if (b.hasAttribute("data-export")) {
+        const event = data.items[selected];
+        const url = URL.createObjectURL(
+          new Blob([JSON.stringify(event, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "crash-" + event.event_id + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
     });
     await load();
   }
@@ -836,7 +1036,13 @@
 
     rowsEl.addEventListener("click", async (e) => {
       const detailBtn = e.target.closest("[data-crash-detail]");
-      if(detailBtn){const c=crashItems.find(x=>x.id===detailBtn.dataset.crashDetail);if(c)NS.openCrashDetail(c.id);return;}
+      if (detailBtn) {
+        const c = crashItems.find(
+          (x) => x.id === detailBtn.dataset.crashDetail,
+        );
+        if (c) NS.openCrashDetail(c.id);
+        return;
+      }
       const openBtn = e.target.closest("[data-open-crash-issue]");
       if (openBtn) {
         NS.openIssueDetail(Number(openBtn.dataset.openCrashIssue));
@@ -967,7 +1173,8 @@
       withAttachments: true,
       fillHeight: true,
       minRows: 16,
-      placeholder: "Describe the issue, steps to reproduce, expected behavior, or context…",
+      placeholder:
+        "Describe the issue, steps to reproduce, expected behavior, or context…",
       onSubmit: () => handleSubmit(),
     });
 
@@ -986,100 +1193,141 @@
       host.querySelector("#sr-comp-labels").innerHTML = combined.length
         ? combined
             .map((name) =>
-              NS.ui.labelChip({ name, color: AUTO_LABEL_COLORS[name] || "6e7781" }),
+              NS.ui.labelChip({
+                name,
+                color: AUTO_LABEL_COLORS[name] || "6e7781",
+              }),
             )
             .join("")
         : `<span class="sr-muted">None</span>`;
     }
     refreshSidebarPreview();
 
-    titleEl.addEventListener("input", () => NS.setDraft("new-issue:title", titleEl.value));
-    [catEl, platEl, chanEl, sevEl].forEach((el) => el.addEventListener("change", refreshSidebarPreview));
+    titleEl.addEventListener("input", () =>
+      NS.setDraft("new-issue:title", titleEl.value),
+    );
+    [catEl, platEl, chanEl, sevEl].forEach((el) =>
+      el.addEventListener("change", refreshSidebarPreview),
+    );
 
     host.querySelector("#sr-comp-back").addEventListener("click", () => {
       NS.state.view = "list";
       NS.renderWorkspace();
     });
 
-    host.querySelector("#sr-comp-lbl-btn").addEventListener("click", async (e) => {
-      const anchor = e.currentTarget;
-      try {
-        const all = await NS.api.getAllLabels();
-        NS.ui.openPopover({
-          anchor,
-          title: "Select labels",
-          items: all.map((l) => ({ value: l.name, label: l.name, desc: l.description, color: l.color })),
-          selected: selectedLabels,
-          multi: true,
-          onChange(vals) {
-            selectedLabels = vals;
-            refreshSidebarPreview();
-          },
-        });
-      } catch (err) {
-        NS.toast(err.message || "Could not load labels", true);
-      }
-    });
+    host
+      .querySelector("#sr-comp-lbl-btn")
+      .addEventListener("click", async (e) => {
+        const anchor = e.currentTarget;
+        try {
+          const all = await NS.api.getAllLabels();
+          NS.ui.openPopover({
+            anchor,
+            title: "Select labels",
+            items: all.map((l) => ({
+              value: l.name,
+              label: l.name,
+              desc: l.description,
+              color: l.color,
+            })),
+            selected: selectedLabels,
+            multi: true,
+            onChange(vals) {
+              selectedLabels = vals;
+              refreshSidebarPreview();
+            },
+          });
+        } catch (err) {
+          NS.toast(err.message || "Could not load labels", true);
+        }
+      });
 
-    host.querySelector("#sr-comp-assign-btn").addEventListener("click", async (e) => {
-      const anchor = e.currentTarget;
-      try {
-        const users = await NS.api.getAllAssignees();
-        NS.ui.openPopover({
-          anchor,
-          title: "Assign up to 10 people",
-          items: users.map((u) => ({ value: u.login, label: u.login, avatar: u })),
-          selected: selectedAssignees,
-          multi: true,
-          onChange(vals) {
-            selectedAssignees = vals.slice(0, 10);
-            host.querySelector("#sr-comp-assignees").innerHTML = selectedAssignees.length
-              ? selectedAssignees.map((login) => `<span class="sr-badge sr-badge-neutral">@${esc(login)}</span>`).join("")
-              : `<span class="sr-muted">No one assigned</span>`;
-          },
-        });
-      } catch (err) {
-        NS.toast(err.message || "Could not load assignees", true);
-      }
-    });
+    host
+      .querySelector("#sr-comp-assign-btn")
+      .addEventListener("click", async (e) => {
+        const anchor = e.currentTarget;
+        try {
+          const users = await NS.api.getAllAssignees();
+          NS.ui.openPopover({
+            anchor,
+            title: "Assign up to 10 people",
+            items: users.map((u) => ({
+              value: u.login,
+              label: u.login,
+              avatar: u,
+            })),
+            selected: selectedAssignees,
+            multi: true,
+            onChange(vals) {
+              selectedAssignees = vals.slice(0, 10);
+              host.querySelector("#sr-comp-assignees").innerHTML =
+                selectedAssignees.length
+                  ? selectedAssignees
+                      .map(
+                        (login) =>
+                          `<span class="sr-badge sr-badge-neutral">@${esc(login)}</span>`,
+                      )
+                      .join("")
+                  : `<span class="sr-muted">No one assigned</span>`;
+            },
+          });
+        } catch (err) {
+          NS.toast(err.message || "Could not load assignees", true);
+        }
+      });
 
-    host.querySelector("#sr-comp-ms-btn").addEventListener("click", async (e) => {
-      const anchor = e.currentTarget;
-      try {
-        const miles = await NS.api.getAllMilestones();
-        NS.ui.openPopover({
-          anchor,
-          title: "Set milestone",
-          items: miles.map((m) => ({ value: String(m.number), label: m.title })),
-          selected: selectedMilestone ? [String(selectedMilestone.number)] : [],
-          onChange(val) {
-            selectedMilestone = val ? miles.find((m) => String(m.number) === val) || null : null;
-            host.querySelector("#sr-comp-ms").innerHTML = selectedMilestone
-              ? `<span class="sr-badge sr-badge-neutral">${esc(selectedMilestone.title)}</span>`
-              : `<span class="sr-muted">No milestone</span>`;
-          },
-        });
-      } catch (err) {
-        NS.toast(err.message || "Could not load milestones", true);
-      }
-    });
+    host
+      .querySelector("#sr-comp-ms-btn")
+      .addEventListener("click", async (e) => {
+        const anchor = e.currentTarget;
+        try {
+          const miles = await NS.api.getAllMilestones();
+          NS.ui.openPopover({
+            anchor,
+            title: "Set milestone",
+            items: miles.map((m) => ({
+              value: String(m.number),
+              label: m.title,
+            })),
+            selected: selectedMilestone
+              ? [String(selectedMilestone.number)]
+              : [],
+            onChange(val) {
+              selectedMilestone = val
+                ? miles.find((m) => String(m.number) === val) || null
+                : null;
+              host.querySelector("#sr-comp-ms").innerHTML = selectedMilestone
+                ? `<span class="sr-badge sr-badge-neutral">${esc(selectedMilestone.title)}</span>`
+                : `<span class="sr-muted">No milestone</span>`;
+            },
+          });
+        } catch (err) {
+          NS.toast(err.message || "Could not load milestones", true);
+        }
+      });
 
     async function handleSubmit() {
       errBox.innerHTML = "";
       const title = titleEl.value.trim();
       const description = editor.getValue().trim();
       if (title.length < 3) {
-        errBox.innerHTML = NS.ui.errorBanner("Title must be at least 3 characters.");
+        errBox.innerHTML = NS.ui.errorBanner(
+          "Title must be at least 3 characters.",
+        );
         titleEl.focus();
         return;
       }
       if (!description) {
-        errBox.innerHTML = NS.ui.errorBanner("Please provide an issue description.");
+        errBox.innerHTML = NS.ui.errorBanner(
+          "Please provide an issue description.",
+        );
         editor.focus();
         return;
       }
       if (!consentEl.checked) {
-        errBox.innerHTML = NS.ui.errorBanner("Please confirm the public repository privacy check.");
+        errBox.innerHTML = NS.ui.errorBanner(
+          "Please confirm the public repository privacy check.",
+        );
         return;
       }
 
@@ -1111,7 +1359,9 @@
         NS.openIssueDetail(created.number);
       } catch (err) {
         if (!NS.isCurrent(gen)) return;
-        errBox.innerHTML = NS.ui.errorBanner(err.message || "Failed to create issue");
+        errBox.innerHTML = NS.ui.errorBanner(
+          err.message || "Failed to create issue",
+        );
         submitBtn.disabled = false;
         submitBtn.textContent = "Create repository issue";
         editor.setSubmitting(false);

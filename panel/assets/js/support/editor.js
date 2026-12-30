@@ -52,7 +52,10 @@
       { act: "redo", ic: "redo", title: "Redo (Ctrl+Y)" },
     ];
     if (allowExpand) {
-      buttons.push({ sep: true }, { act: "expand", ic: "expand", title: "Toggle fullscreen" });
+      buttons.push(
+        { sep: true },
+        { act: "expand", ic: "expand", title: "Toggle fullscreen" },
+      );
     }
 
     const toolbarHtml = buttons
@@ -190,7 +193,8 @@
         if (job !== previewJob || mode !== "preview") return;
         paintPreview();
       };
-      if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(run, 0));
+      if (typeof requestAnimationFrame === "function")
+        requestAnimationFrame(() => setTimeout(run, 0));
       else setTimeout(run, 0);
     }
 
@@ -220,7 +224,8 @@
       const end = ta.selectionEnd;
       const val = ta.value;
       const selected = val.slice(start, end) || fallbackText || "";
-      const next = val.slice(0, start) + before + selected + after + val.slice(end);
+      const next =
+        val.slice(0, start) + before + selected + after + val.slice(end);
       pushUndo(val);
       ta.value = next;
       const selStart = start + before.length;
@@ -253,7 +258,9 @@
       if (mode !== "write" && act !== "expand") return;
       switch (act) {
         case "heading":
-          prefixLines((line) => (line.startsWith("### ") ? line : `### ${line}`));
+          prefixLines((line) =>
+            line.startsWith("### ") ? line : `### ${line}`,
+          );
           break;
         case "bold":
           wrapSelection("**", "**", "bold text");
@@ -318,7 +325,8 @@
           expanded = !expanded;
           rootEl.classList.toggle("is-expanded", expanded);
           const btn = rootEl.querySelector('[data-ed-tool="expand"]');
-          if (btn) btn.innerHTML = ic(expanded ? "compress" : "expand", "sr-ic-sm");
+          if (btn)
+            btn.innerHTML = ic(expanded ? "compress" : "expand", "sr-ic-sm");
           autoSize();
           break;
         }
@@ -394,17 +402,22 @@
           e.preventDefault();
           dropEl.classList.add("is-dragover");
         });
-        dropEl.addEventListener("dragleave", () => dropEl.classList.remove("is-dragover"));
+        dropEl.addEventListener("dragleave", () =>
+          dropEl.classList.remove("is-dragover"),
+        );
         dropEl.addEventListener("drop", (e) => {
           e.preventDefault();
           dropEl.classList.remove("is-dragover");
-          if (e.dataTransfer?.files?.length) attMgr.addFiles(e.dataTransfer.files);
+          if (e.dataTransfer?.files?.length)
+            attMgr.addFiles(e.dataTransfer.files);
         });
       }
       ta.addEventListener("paste", (e) => {
         const files = e.clipboardData?.files;
         if (files && files.length) {
-          const imgs = Array.from(files).filter((f) => f.type.startsWith("image/"));
+          const imgs = Array.from(files).filter((f) =>
+            f.type.startsWith("image/"),
+          );
           if (imgs.length) {
             e.preventDefault();
             attMgr.addFiles(imgs);

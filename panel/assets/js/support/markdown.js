@@ -121,7 +121,8 @@
 
   function parseHtmlAttrs(attrStr) {
     const attrs = {};
-    const re = /([a-zA-Z_:][-a-zA-Z0-9_.:]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    const re =
+      /([a-zA-Z_:][-a-zA-Z0-9_.:]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
     let m;
     while ((m = re.exec(attrStr || ""))) {
       const name = m[1].toLowerCase();
@@ -176,7 +177,9 @@
       return `<a href="${esc(href)}"${title} target="_blank" rel="noopener noreferrer">`;
     }
     if (tag === "details") {
-      const openAttr = Object.prototype.hasOwnProperty.call(attrs, "open") ? " open" : "";
+      const openAttr = Object.prototype.hasOwnProperty.call(attrs, "open")
+        ? " open"
+        : "";
       return `<details class="sr-details"${openAttr}>`;
     }
     if (tag === "th" || tag === "td") {
@@ -192,8 +195,12 @@
       return `<${tag}${align}${cs}${rs}>`;
     }
     if (tag === "ol") {
-      const start = /^\d+$/.test(attrs.start || "") ? ` start="${Number(attrs.start)}"` : "";
-      const rev = Object.prototype.hasOwnProperty.call(attrs, "reversed") ? " reversed" : "";
+      const start = /^\d+$/.test(attrs.start || "")
+        ? ` start="${Number(attrs.start)}"`
+        : "";
+      const rev = Object.prototype.hasOwnProperty.call(attrs, "reversed")
+        ? " reversed"
+        : "";
       return `<ol${start}${rev}>`;
     }
     if ((tag === "abbr" || tag === "dfn") && attrs.title) {
@@ -227,7 +234,7 @@
     if (s.indexOf("`") === -1) return s;
 
     const runs = [];
-    for (let i = 0; i < s.length; ) {
+    for (let i = 0; i < s.length;) {
       if (s.charCodeAt(i) === 96) {
         let j = i + 1;
         while (j < s.length && s.charCodeAt(j) === 96) j++;
@@ -261,7 +268,12 @@
       const close = runs[m];
       out += s.slice(cursor, open.pos);
       let code = s.slice(open.pos + open.len, close.pos).replace(/\n/g, " ");
-      if (code.length >= 2 && code.startsWith(" ") && code.endsWith(" ") && /[^ ]/.test(code)) {
+      if (
+        code.length >= 2 &&
+        code.startsWith(" ") &&
+        code.endsWith(" ") &&
+        /[^ ]/.test(code)
+      ) {
         code = code.slice(1, -1);
       }
       out += stash(`<code>${esc(code)}</code>`);
@@ -304,36 +316,48 @@
 
     // 4. Protect allowlisted safe inline/HTML tags cleanly (strip unsafe attrs/tags)
     const openStack = [];
-    text = text.replace(/<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>\n]*)>/g, (full, slash, rawTag, rawAttrs) => {
-      const tag = rawTag.toLowerCase();
-      const isClosing = Boolean(slash);
-      if (!SAFE_VOID_TAGS.has(tag) && !SAFE_INLINE_TAGS.has(tag) && !SAFE_BLOCK_TAGS.has(tag)) {
-        // Leave un-stashed so step 5 escapes it cleanly once into &lt;tag...&gt;
-        return full;
-      }
-      if (tag === "a" && isClosing) {
-        const idx = openStack.lastIndexOf("a-fallback");
-        const realIdx = openStack.lastIndexOf("a");
-        if (idx > realIdx) {
-          openStack.splice(idx, 1);
-          return stash("</span>");
+    text = text.replace(
+      /<(\/?)([a-zA-Z][a-zA-Z0-9]*)\b([^<>\n]*)>/g,
+      (full, slash, rawTag, rawAttrs) => {
+        const tag = rawTag.toLowerCase();
+        const isClosing = Boolean(slash);
+        if (
+          !SAFE_VOID_TAGS.has(tag) &&
+          !SAFE_INLINE_TAGS.has(tag) &&
+          !SAFE_BLOCK_TAGS.has(tag)
+        ) {
+          // Leave un-stashed so step 5 escapes it cleanly once into &lt;tag...&gt;
+          return full;
         }
-      }
-      if (!isClosing && !SAFE_VOID_TAGS.has(tag) && tag !== "picture" && tag !== "source") {
-        const attrs = parseHtmlAttrs(rawAttrs);
-        if (tag === "a" && !safeHref(attrs.href || "")) {
-          openStack.push("a-fallback");
-        } else {
-          openStack.push(tag);
+        if (tag === "a" && isClosing) {
+          const idx = openStack.lastIndexOf("a-fallback");
+          const realIdx = openStack.lastIndexOf("a");
+          if (idx > realIdx) {
+            openStack.splice(idx, 1);
+            return stash("</span>");
+          }
         }
-      } else if (isClosing && openStack.length) {
-        const lastIdx = openStack.lastIndexOf(tag);
-        if (lastIdx !== -1) openStack.splice(lastIdx, 1);
-      }
-      const attrs = isClosing ? {} : parseHtmlAttrs(rawAttrs);
-      const selfClosing = /\/\s*$/.test(rawAttrs || "");
-      return stash(renderTagHtml(tag, attrs, isClosing, selfClosing, images));
-    });
+        if (
+          !isClosing &&
+          !SAFE_VOID_TAGS.has(tag) &&
+          tag !== "picture" &&
+          tag !== "source"
+        ) {
+          const attrs = parseHtmlAttrs(rawAttrs);
+          if (tag === "a" && !safeHref(attrs.href || "")) {
+            openStack.push("a-fallback");
+          } else {
+            openStack.push(tag);
+          }
+        } else if (isClosing && openStack.length) {
+          const lastIdx = openStack.lastIndexOf(tag);
+          if (lastIdx !== -1) openStack.splice(lastIdx, 1);
+        }
+        const attrs = isClosing ? {} : parseHtmlAttrs(rawAttrs);
+        const selfClosing = /\/\s*$/.test(rawAttrs || "");
+        return stash(renderTagHtml(tag, attrs, isClosing, selfClosing, images));
+      },
+    );
 
     // 5. Escape any remaining <, >, &, ", ' in plain text
     text = esc(text);
@@ -343,25 +367,30 @@
     const footnoteOrder = (opts && opts.footnoteOrder) || [];
 
     // 6. Markdown images ![alt](url "title")
-    text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, alt, url, title) => {
-      const cleanUrl = safeImgUrl(url);
-      const cleanAlt = unescEntities(alt) || "Screenshot";
-      if (cleanUrl) {
-        const imgIndex = images.length;
-        images.push({ src: cleanUrl, alt: cleanAlt });
-        return stash(thumbButtonHtml(cleanUrl, cleanAlt, imgIndex));
-      }
-      const href = safeHref(url);
-      if (!href) return esc(cleanAlt || "[blocked image]");
-      const tAttr = title ? ` title="${esc(unescEntities(title))}"` : "";
-      return stash(
-        `<a href="${esc(href)}"${tAttr} target="_blank" rel="noopener noreferrer">${alt || "Image link"}</a>`,
-      );
-    });
+    text = text.replace(
+      /!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g,
+      (_, alt, url, title) => {
+        const cleanUrl = safeImgUrl(url);
+        const cleanAlt = unescEntities(alt) || "Screenshot";
+        if (cleanUrl) {
+          const imgIndex = images.length;
+          images.push({ src: cleanUrl, alt: cleanAlt });
+          return stash(thumbButtonHtml(cleanUrl, cleanAlt, imgIndex));
+        }
+        const href = safeHref(url);
+        if (!href) return esc(cleanAlt || "[blocked image]");
+        const tAttr = title ? ` title="${esc(unescEntities(title))}"` : "";
+        return stash(
+          `<a href="${esc(href)}"${tAttr} target="_blank" rel="noopener noreferrer">${alt || "Image link"}</a>`,
+        );
+      },
+    );
 
     // 7. Reference images ![alt][ref] or ![alt][]
     text = text.replace(/!\[([^\]]*)\]\[([^\]]*)\]/g, (full, alt, refId) => {
-      const key = unescEntities(refId || alt).trim().toLowerCase();
+      const key = unescEntities(refId || alt)
+        .trim()
+        .toLowerCase();
       const def = refs[key];
       if (!def) return full;
       const cleanUrl = safeImgUrl(def.url);
@@ -373,7 +402,9 @@
       }
       const href = safeHref(def.url);
       return href
-        ? stash(`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${alt || "Image"}</a>`)
+        ? stash(
+            `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${alt || "Image"}</a>`,
+          )
         : full;
     });
 
@@ -392,18 +423,23 @@
     });
 
     // 9. Inline Markdown links [label](url "title")
-    text = text.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g, (_, label, url, title) => {
-      const href = safeHref(url);
-      if (!href) return label;
-      const tAttr = title ? ` title="${esc(unescEntities(title))}"` : "";
-      return stash(
-        `<a href="${esc(href)}"${tAttr} target="_blank" rel="noopener noreferrer">${label}</a>`,
-      );
-    });
+    text = text.replace(
+      /\[([^\]]+)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g,
+      (_, label, url, title) => {
+        const href = safeHref(url);
+        if (!href) return label;
+        const tAttr = title ? ` title="${esc(unescEntities(title))}"` : "";
+        return stash(
+          `<a href="${esc(href)}"${tAttr} target="_blank" rel="noopener noreferrer">${label}</a>`,
+        );
+      },
+    );
 
     // 10. Reference Markdown links [label][ref], [label][], or [ref]
     text = text.replace(/\[([^\]]+)\]\[([^\]]*)\]/g, (full, label, refId) => {
-      const key = unescEntities(refId || label).trim().toLowerCase();
+      const key = unescEntities(refId || label)
+        .trim()
+        .toLowerCase();
       const def = refs[key];
       if (!def) return full;
       const href = safeHref(def.url);
@@ -415,17 +451,22 @@
     });
 
     // 11. Bare HTTP(S) autolinks
-    text = text.replace(/(^|[\s(])(https?:\/\/[^\s<)"']+)/gi, (m, lead, url) => {
-      const clean = url.replace(/[.,;:!?]+$/, "");
-      const trail = url.slice(clean.length);
-      const href = safeHref(clean);
-      if (!href) return m;
-      return (
-        lead +
-        stash(`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${clean}</a>`) +
-        trail
-      );
-    });
+    text = text.replace(
+      /(^|[\s(])(https?:\/\/[^\s<)"']+)/gi,
+      (m, lead, url) => {
+        const clean = url.replace(/[.,;:!?]+$/, "");
+        const trail = url.slice(clean.length);
+        const href = safeHref(clean);
+        if (!href) return m;
+        return (
+          lead +
+          stash(
+            `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${clean}</a>`,
+          ) +
+          trail
+        );
+      },
+    );
 
     // 12. Bold + Italic, Bold, Strikethrough, Highlight, Italic
     text = text
@@ -459,7 +500,10 @@
 
     // Restore protected tokens (and restore any nested tokens inside attributes/tags)
     for (let pass = 0; pass < 3 && /\u0000T\d+\u0000/.test(text); pass++) {
-      text = text.replace(/\u0000T(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] || "");
+      text = text.replace(
+        /\u0000T(\d+)\u0000/g,
+        (_, idx) => tokens[Number(idx)] || "",
+      );
     }
     return text + suffix;
   }
@@ -498,12 +542,16 @@
 
   // Linear-time grouping of paragraphs that contain only image thumbnails.
   // (The previous nested-quantifier regex backtracked exponentially with many images.)
-  const THUMB_BTN_RE = /<button type="button" class="sr-thumb-btn"[\s\S]*?<\/button>/g;
+  const THUMB_BTN_RE =
+    /<button type="button" class="sr-thumb-btn"[\s\S]*?<\/button>/g;
   function groupStandaloneThumbs(html) {
     if (html.indexOf("sr-thumb-btn") === -1) return html;
     const grouped = html.replace(/<p>([\s\S]*?)<\/p>/g, (full, inner) => {
       if (inner.indexOf("sr-thumb-btn") === -1) return full;
-      const leftover = inner.replace(THUMB_BTN_RE, "").replace(/<br>/g, "").trim();
+      const leftover = inner
+        .replace(THUMB_BTN_RE, "")
+        .replace(/<br>/g, "")
+        .trim();
       if (leftover) return full;
       return `<div class="sr-img-strip">${inner.replace(/<br>/g, "").trim()}</div>`;
     });
@@ -522,7 +570,8 @@
       const line = rawLines[i];
       const fOpen =
         !inFence &&
-        (line.match(/^\s{0,3}(`{3,})[^`]*$/) || line.match(/^\s{0,3}(~{3,}).*$/));
+        (line.match(/^\s{0,3}(`{3,})[^`]*$/) ||
+          line.match(/^\s{0,3}(~{3,}).*$/));
       if (fOpen) {
         inFence = true;
         fenceChar = fOpen[1][0];
@@ -542,7 +591,10 @@
       if (fnMatch) {
         const fnId = fnMatch[1];
         const buf = [fnMatch[2]];
-        while (i + 1 < rawLines.length && /^(?: {2,}|\t)\S/.test(rawLines[i + 1])) {
+        while (
+          i + 1 < rawLines.length &&
+          /^(?: {2,}|\t)\S/.test(rawLines[i + 1])
+        ) {
           i++;
           buf.push(rawLines[i].trim());
         }
@@ -574,14 +626,18 @@
     if (!openMatch) return null;
 
     const openAttrs = parseHtmlAttrs(openMatch[1] || "");
-    const openAttrStr = Object.prototype.hasOwnProperty.call(openAttrs, "open") ? " open" : "";
+    const openAttrStr = Object.prototype.hasOwnProperty.call(openAttrs, "open")
+      ? " open"
+      : "";
     const sameLineRest = openMatch[2] || "";
 
     // Helper to build final <details> HTML from collected inner text
     const buildDetailsHtml = (rawInner) => {
       let inner = String(rawInner || "");
       let summaryText = "Details";
-      const sumMatch = inner.match(/^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/i);
+      const sumMatch = inner.match(
+        /^\s*<summary\b[^>]*>([\s\S]*?)<\/summary>/i,
+      );
       if (sumMatch) {
         summaryText = sumMatch[1].trim() || "Details";
         inner = inner.slice(sumMatch[0].length);
@@ -615,7 +671,10 @@
       const closes = (ln.match(/<\/details(?:\s*>|(?=\s*$))/gi) || []).length;
 
       if (depth + opens - closes <= 0 && closes > 0) {
-        const beforeClose = ln.replace(/<\/details(?:\s*>|(?=\s*$))[\s\S]*$/i, "");
+        const beforeClose = ln.replace(
+          /<\/details(?:\s*>|(?=\s*$))[\s\S]*$/i,
+          "",
+        );
         if (beforeClose.trim()) buf.push(beforeClose);
         i++;
         break;
@@ -667,7 +726,12 @@
   function listLineInfo(line) {
     const ul = line.match(/^(\s*)([-*+])\s+(.*)$/);
     if (ul) {
-      return { indent: ul[1].replace(/\t/g, "    ").length, ordered: false, start: 1, text: ul[3] };
+      return {
+        indent: ul[1].replace(/\t/g, "    ").length,
+        ordered: false,
+        start: 1,
+        text: ul[3],
+      };
     }
     const ol = line.match(/^(\s*)(\d+)[.)]\s+(.*)$/);
     if (ol) {
@@ -688,7 +752,8 @@
 
       const baseIndent = firstInfo.indent;
       const ordered = firstInfo.ordered;
-      const startAttr = ordered && firstInfo.start !== 1 ? ` start="${firstInfo.start}"` : "";
+      const startAttr =
+        ordered && firstInfo.start !== 1 ? ` start="${firstInfo.start}"` : "";
       const tag = ordered ? "ol" : "ul";
       const itemsHtml = [];
       let i = idx;
@@ -701,10 +766,9 @@
           // Nested sub-list belonging to previous item
           const sub = buildLevel(i, info.indent);
           if (itemsHtml.length) {
-            itemsHtml[itemsHtml.length - 1] = itemsHtml[itemsHtml.length - 1].replace(
-              /<\/li>$/,
-              `${sub.html}</li>`,
-            );
+            itemsHtml[itemsHtml.length - 1] = itemsHtml[
+              itemsHtml.length - 1
+            ].replace(/<\/li>$/, `${sub.html}</li>`);
           } else {
             itemsHtml.push(`<li>${sub.html}</li>`);
           }
@@ -750,7 +814,10 @@
         itemsHtml.push(`<li${liCls}>${liBody}</li>`);
       }
 
-      return { html: `<${tag}${startAttr}>${itemsHtml.join("")}</${tag}>`, nextIdx: i };
+      return {
+        html: `<${tag}${startAttr}>${itemsHtml.join("")}</${tag}>`,
+        nextIdx: i,
+      };
     }
 
     return buildLevel(startIdx, 0);
@@ -758,7 +825,9 @@
 
   function parseHtmlContainerBlock(lines, startIdx, images, opts) {
     const first = lines[startIdx];
-    const m = first.match(/^\s*<(table|ul|ol|blockquote|dl|figure|div|p|h[1-6])\b[^>]*>/i);
+    const m = first.match(
+      /^\s*<(table|ul|ol|blockquote|dl|figure|div|p|h[1-6])\b[^>]*>/i,
+    );
     if (!m) return null;
     const tag = m[1].toLowerCase();
     const closeRe = new RegExp(`</${tag}\\s*>`, "i");
@@ -880,7 +949,9 @@
       const heading = line.match(/^\s{0,3}(#{1,6})\s+(.+?)(?:\s+#+\s*)?$/);
       if (heading) {
         const lvl = heading[1].length;
-        out.push(`<h${lvl}>${renderInline(heading[2], images, opts)}</h${lvl}>`);
+        out.push(
+          `<h${lvl}>${renderInline(heading[2], images, opts)}</h${lvl}>`,
+        );
         i++;
         continue;
       }
@@ -892,7 +963,9 @@
         /^\s{0,3}(?:=+|-+)\s*$/.test(lines[i + 1])
       ) {
         const lvl = /^\s{0,3}=/.test(lines[i + 1]) ? 1 : 2;
-        out.push(`<h${lvl}>${renderInline(line.trim(), images, opts)}</h${lvl}>`);
+        out.push(
+          `<h${lvl}>${renderInline(line.trim(), images, opts)}</h${lvl}>`,
+        );
         i += 2;
         continue;
       }
@@ -915,13 +988,19 @@
           const headers = parseTableRow(line);
           i += 2;
           const rows = [];
-          while (i < lines.length && lines[i].includes("|") && lines[i].trim()) {
+          while (
+            i < lines.length &&
+            lines[i].includes("|") &&
+            lines[i].trim()
+          ) {
             rows.push(parseTableRow(lines[i]));
             i++;
           }
           const ths = headers
             .map((h, cIdx) => {
-              const al = aligns[cIdx] ? ` style="text-align:${aligns[cIdx]}"` : "";
+              const al = aligns[cIdx]
+                ? ` style="text-align:${aligns[cIdx]}"`
+                : "";
               return `<th${al}>${renderInline(h, images, opts)}</th>`;
             })
             .join("");
@@ -930,13 +1009,17 @@
               (r) =>
                 `<tr>${headers
                   .map((_, cIdx) => {
-                    const al = aligns[cIdx] ? ` style="text-align:${aligns[cIdx]}"` : "";
+                    const al = aligns[cIdx]
+                      ? ` style="text-align:${aligns[cIdx]}"`
+                      : "";
                     return `<td${al}>${renderInline(r[cIdx] || "", images, opts)}</td>`;
                   })
                   .join("")}</tr>`,
             )
             .join("");
-          out.push(`<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`);
+          out.push(
+            `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`,
+          );
           continue;
         }
       }
@@ -948,7 +1031,9 @@
           qLines.push(lines[i].replace(/^\s{0,3}>\s?/, ""));
           i++;
         }
-        const firstQ = (qLines[0] || "").trim().match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$/i);
+        const firstQ = (qLines[0] || "")
+          .trim()
+          .match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]$/i);
         if (firstQ) {
           const key = firstQ[1].toUpperCase();
           const meta = ALERT_META[key];
@@ -977,7 +1062,10 @@
       // Indented Code Block (4 spaces or tab)
       if (/^(?: {4}|\t)\S/.test(line)) {
         const buf = [];
-        while (i < lines.length && (/^(?: {4}|\t)/.test(lines[i]) || !lines[i].trim())) {
+        while (
+          i < lines.length &&
+          (/^(?: {4}|\t)/.test(lines[i]) || !lines[i].trim())
+        ) {
           if (!lines[i].trim()) {
             // Look ahead to stop trailing blanks
             let j = i + 1;
@@ -999,16 +1087,22 @@
         lines[i].trim() &&
         !/^\s{0,3}(?:`{3,}[^`]*$|~{3,})/.test(lines[i]) &&
         !/^\s{0,3}#{1,6}\s+/.test(lines[i]) &&
-        !/^\s{0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/.test(lines[i]) &&
+        !/^\s{0,3}(?:(?:\*\s*){3,}|(?:-\s*){3,}|(?:_\s*){3,})$/.test(
+          lines[i],
+        ) &&
         !/^\s{0,3}>\s?/.test(lines[i]) &&
-        !/^\s*<(?:details|pre|table|ul|ol|blockquote|dl|figure|h[1-6]|hr)\b/i.test(lines[i]) &&
+        !/^\s*<(?:details|pre|table|ul|ol|blockquote|dl|figure|h[1-6]|hr)\b/i.test(
+          lines[i],
+        ) &&
         !listLineInfo(lines[i])
       ) {
         pLines.push(lines[i]);
         i++;
       }
       const joined = pLines.map((l) => l.replace(/ {2,}$/, "")).join("\n");
-      out.push(`<p>${renderInline(joined, images, opts).replace(/\n/g, "<br>")}</p>`);
+      out.push(
+        `<p>${renderInline(joined, images, opts).replace(/\n/g, "<br>")}</p>`,
+      );
       if (i <= iterStart) i = iterStart + 1;
     }
 
@@ -1027,7 +1121,9 @@
         images,
       };
     }
-    const rawLines = String(raw ?? "").replace(/\r\n?/g, "\n").split("\n");
+    const rawLines = String(raw ?? "")
+      .replace(/\r\n?/g, "\n")
+      .split("\n");
     const { lines, refs, footnotes } = extractPreprocessDefs(rawLines);
     const footnoteOrder = [];
     const mergedOpts = { ...opts, refs, footnotes, footnoteOrder };

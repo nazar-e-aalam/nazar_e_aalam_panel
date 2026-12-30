@@ -3,14 +3,7 @@
   "dataset_version": "1.0.0",
   "module": "masnoon_duas",
   "default_language": "en",
-  "supported_languages": [
-    "en",
-    "hi",
-    "gu",
-    "ur",
-    "ar",
-    "sw"
-  ],
+  "supported_languages": ["en", "hi", "gu", "ur", "ar", "sw"],
   "metadata": {
     "source_app": "Nazar E Aalam",
     "source_archive": "public/assets/aistudio/masnoon_duas_source_3c67c7df.txt",
@@ -505,17 +498,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-014"
-      ]
+      "review_issue_ids": ["ISS-014"]
     },
     {
       "id": "rajab_shaban_ramadan_02_suhoor_intention",
@@ -618,11 +605,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "needs_scholar_review",
@@ -745,19 +728,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "incomplete_translation_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["incomplete_translation_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-004"
-      ]
+      "review_issue_ids": ["ISS-004"]
     },
     {
       "id": "rajab_shaban_ramadan_04_iftar_after_thirst_quenched",
@@ -872,19 +847,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "missing_recitation_text_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["missing_recitation_text_in_source"]
       },
       "review_status": "critical_source_defect_reconstructed",
-      "review_issue_ids": [
-        "ISS-001"
-      ]
+      "review_issue_ids": ["ISS-001"]
     },
     {
       "id": "rajab_shaban_ramadan_05_iftar_at_someone_home",
@@ -994,11 +961,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -1105,18 +1068,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "arabic"
-        ],
-        "source_defects": [
-          "truncated_translation_in_source"
-        ]
+        "source_scripts": ["gujarati", "arabic"],
+        "source_defects": ["truncated_translation_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-002"
-      ]
+      "review_issue_ids": ["ISS-002"]
     },
     {
       "id": "rajab_shaban_ramadan_07_laylat_al_qadr",
@@ -1231,11 +1187,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -1358,19 +1310,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "inaccurate_translation_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["inaccurate_translation_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-005"
-      ]
+      "review_issue_ids": ["ISS-005"]
     },
     {
       "id": "rajab_shaban_ramadan_09_second_ashra_dua",
@@ -1477,11 +1421,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -1592,11 +1532,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -1703,11 +1639,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -1826,19 +1758,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "incomplete_translation_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["incomplete_translation_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-004"
-      ]
+      "review_issue_ids": ["ISS-004"]
     },
     {
       "id": "namaz_masjid_03_tasbih_in_mosque",
@@ -1941,11 +1865,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -2052,11 +1972,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -2151,11 +2067,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -2258,17 +2170,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati"
-        ],
-        "source_defects": [
-          "missing_translation_in_source"
-        ]
+        "source_scripts": ["gujarati"],
+        "source_defects": ["missing_translation_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-003"
-      ]
+      "review_issue_ids": ["ISS-003"]
     },
     {
       "id": "namaz_masjid_07_ruku_tasbih",
@@ -2355,10 +2261,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -2449,10 +2352,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -2543,10 +2443,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -2637,10 +2534,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -2759,19 +2653,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "incomplete_translation_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["incomplete_translation_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-004"
-      ]
+      "review_issue_ids": ["ISS-004"]
     },
     {
       "id": "namaz_masjid_12_durood_ibrahim",
@@ -2874,11 +2760,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -3050,19 +2932,13 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": [
           "missing_translation_for_second_recitation_in_source"
         ]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-004"
-      ]
+      "review_issue_ids": ["ISS-004"]
     },
     {
       "id": "namaz_masjid_14_dua_e_qunoot",
@@ -3193,19 +3069,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "transliteration_typos_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["transliteration_typos_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-006"]
     },
     {
       "id": "namaz_masjid_15_post_prayer_duas",
@@ -4028,11 +3896,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": [
           "arabic_typo_in_source",
           "missing_translation_in_source",
@@ -4040,11 +3904,7 @@
         ]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-004",
-        "ISS-007",
-        "ISS-008"
-      ]
+      "review_issue_ids": ["ISS-004", "ISS-007", "ISS-008"]
     },
     {
       "id": "namaz_masjid_16_dua_e_nisf_shaban",
@@ -4155,21 +4015,14 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": [
           "transliteration_typos_in_source",
           "non_prophetic_traditional_dua_unmarked"
         ]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-006",
-        "ISS-009"
-      ]
+      "review_issue_ids": ["ISS-006", "ISS-009"]
     },
     {
       "id": "namaz_masjid_17_dua_e_yawm_e_ashura",
@@ -4335,10 +4188,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "arabic"],
         "source_defects": [
           "missing_translation_in_source",
           "transliteration_typos_in_source",
@@ -4346,11 +4196,7 @@
         ]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-004",
-        "ISS-006",
-        "ISS-009"
-      ]
+      "review_issue_ids": ["ISS-004", "ISS-006", "ISS-009"]
     },
     {
       "id": "namaz_masjid_18_comprehensive_supplication",
@@ -4453,14 +4299,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "minor_transliteration_typo_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["minor_transliteration_typo_in_source"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -4864,19 +4704,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "missing_surah_qadr_text_although_referenced"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["missing_surah_qadr_text_although_referenced"]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-010"
-      ]
+      "review_issue_ids": ["ISS-010"]
     },
     {
       "id": "wudu_ghusl_02_dua_before_wudu",
@@ -4975,20 +4807,14 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "arabic"],
         "source_defects": [
           "missing_translation_in_source",
           "composite_fiqh_formula_unattributed"
         ]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-004",
-        "ISS-010"
-      ]
+      "review_issue_ids": ["ISS-004", "ISS-010"]
     },
     {
       "id": "wudu_ghusl_03_dua_during_wudu",
@@ -5105,11 +4931,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -5286,21 +5108,14 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": [
           "missing_translation_in_source",
           "missing_surah_qadr_text_although_referenced"
         ]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-004",
-        "ISS-010"
-      ]
+      "review_issue_ids": ["ISS-004", "ISS-010"]
     },
     {
       "id": "wudu_ghusl_05_method_of_ghusl",
@@ -5579,10 +5394,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -5719,10 +5531,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -5829,11 +5638,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -5940,11 +5745,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -6055,10 +5856,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -6165,11 +5963,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -6283,14 +6077,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "minor_transliteration_typo_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["minor_transliteration_typo_in_source"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -6396,11 +6184,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -6507,11 +6291,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -6614,10 +6394,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -6720,10 +6497,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -6838,18 +6612,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
-        "source_defects": [
-          "incomplete_translation_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari"],
+        "source_defects": ["incomplete_translation_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-004"
-      ]
+      "review_issue_ids": ["ISS-004"]
     },
     {
       "id": "at_home_04_entering_washroom",
@@ -6948,9 +6715,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati"
-        ],
+        "source_scripts": ["gujarati"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -7111,11 +6876,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -7222,11 +6983,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -7333,11 +7090,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -7444,11 +7197,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -7555,14 +7304,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "minor_transliteration_typo_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["minor_transliteration_typo_in_source"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -7668,11 +7411,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -7786,11 +7525,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -7897,11 +7632,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -8008,11 +7739,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -8131,19 +7858,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "title_mismatch_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["title_mismatch_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-011"
-      ]
+      "review_issue_ids": ["ISS-011"]
     },
     {
       "id": "food_drink_03_beginning_meal",
@@ -8246,11 +7965,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -8357,11 +8072,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -8468,11 +8179,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -8579,11 +8286,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -8690,11 +8393,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -8801,11 +8500,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -8912,11 +8607,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -9035,19 +8726,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "truncated_transliteration_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["truncated_transliteration_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-006"]
     },
     {
       "id": "travel_03_stopping_at_destination",
@@ -9166,11 +8849,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -9335,19 +9014,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "truncated_transliteration_in_source"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["truncated_transliteration_in_source"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-006"]
     },
     {
       "id": "travel_05_returning_from_travel",
@@ -9450,11 +9121,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -9561,11 +9228,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -9684,13 +9347,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "arabic"
-        ],
-        "source_defects": [
-          "truncated_transliteration_in_source"
-        ]
+        "source_scripts": ["gujarati", "arabic"],
+        "source_defects": ["truncated_transliteration_in_source"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -9792,10 +9450,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -9914,19 +9569,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "minor_transliteration_vowel_typo"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["minor_transliteration_vowel_typo"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-006"]
     },
     {
       "id": "happiness_sorrow_03_bodily_health_afiyah",
@@ -10041,19 +9688,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "modern_disease_framing"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["modern_disease_framing"]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-012"
-      ]
+      "review_issue_ids": ["ISS-012"]
     },
     {
       "id": "happiness_sorrow_04_debt_repayment_1",
@@ -10156,11 +9795,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -10312,11 +9947,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -10423,11 +10054,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "needs_scholar_review",
@@ -10534,11 +10161,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -10670,11 +10293,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -10809,19 +10428,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "extra_word_in_source_transliteration"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["extra_word_in_source_transliteration"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-006"]
     },
     {
       "id": "happiness_sorrow_10_pain_right_hand_7x",
@@ -11000,11 +10611,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -11111,11 +10718,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -11222,11 +10825,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -11333,11 +10932,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -11498,11 +11093,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -11621,19 +11212,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "minor_transliteration_typo"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["minor_transliteration_typo"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-006"]
     },
     {
       "id": "happiness_sorrow_16_severe_diseases_refuge",
@@ -11748,19 +11331,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "modern_disease_framing"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["modern_disease_framing"]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-012"
-      ]
+      "review_issue_ids": ["ISS-012"]
     },
     {
       "id": "happiness_sorrow_17_ayyub_incurable_illness",
@@ -11933,21 +11508,14 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": [
           "quranic_vowel_typo_in_source",
           "modern_disease_framing"
         ]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-006",
-        "ISS-012"
-      ]
+      "review_issue_ids": ["ISS-006", "ISS-012"]
     },
     {
       "id": "happiness_sorrow_18_lost_item",
@@ -12050,11 +11618,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -12161,11 +11725,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -12288,11 +11848,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -12431,11 +11987,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -12583,17 +12135,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-008"
-      ]
+      "review_issue_ids": ["ISS-008"]
     },
     {
       "id": "happiness_sorrow_23_fear_of_enemies",
@@ -12696,19 +12242,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "questionable_hadith_volume_number"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["questionable_hadith_volume_number"]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-008"
-      ]
+      "review_issue_ids": ["ISS-008"]
     },
     {
       "id": "happiness_sorrow_24_distress_yunus_dua",
@@ -12811,11 +12349,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -12934,19 +12468,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "minor_transliteration_typo"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["minor_transliteration_typo"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-006"]
     },
     {
       "id": "happiness_sorrow_26_seeing_afflicted_person",
@@ -13089,19 +12615,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "overbroad_medical_framing"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["overbroad_medical_framing"]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-012"
-      ]
+      "review_issue_ids": ["ISS-012"]
     },
     {
       "id": "happiness_sorrow_27_visiting_sick_7x",
@@ -13245,19 +12763,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "minor_transliteration_vowel_typo"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["minor_transliteration_vowel_typo"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-006"]
     },
     {
       "id": "graveyard_01_closing_eyes_of_deceased",
@@ -13384,21 +12894,14 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": [
           "transliteration_pronoun_typo",
           "translation_spelling_typo"
         ]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-005",
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-005", "ISS-006"]
     },
     {
       "id": "graveyard_02_funeral_prayer_dua",
@@ -13513,21 +13016,14 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": [
           "multiple_transliteration_typos",
           "translation_word_typo"
         ]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-005",
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-005", "ISS-006"]
     },
     {
       "id": "graveyard_03_carrying_bier",
@@ -13618,14 +13114,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "missing_source_reference"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["missing_source_reference"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -13727,11 +13217,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -13938,14 +13424,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "missing_source_reference"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["missing_source_reference"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -14055,10 +13535,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -14161,18 +13638,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
-        "source_defects": [
-          "non_prophetic_devotional_without_provenance"
-        ]
+        "source_scripts": ["gujarati", "devanagari"],
+        "source_defects": ["non_prophetic_devotional_without_provenance"]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-009"
-      ]
+      "review_issue_ids": ["ISS-009"]
     },
     {
       "id": "hajj_umrah_01_method_of_hajj",
@@ -14257,10 +13727,7 @@
                 "ar": "الانطلاق من مكة المكرمة إلى منى.",
                 "sw": "Kuondoka Makkah Tukufu kuelekea Mina."
               },
-              "drawable_refs": [
-                "@drawable/makkah_",
-                "@drawable/cde"
-              ]
+              "drawable_refs": ["@drawable/makkah_", "@drawable/cde"]
             },
             {
               "order": 2,
@@ -14272,10 +13739,7 @@
                 "ar": "الصلوات المؤداة اليوم في منى: الظهر والعصر والمغرب والعشاء.",
                 "sw": "Swala zinazoswaliwa leo huko Mina: Adhuhuri, Alasiri, Magharibi na Isha."
               },
-              "drawable_refs": [
-                "@drawable/def",
-                "@drawable/bcd"
-              ]
+              "drawable_refs": ["@drawable/def", "@drawable/bcd"]
             },
             {
               "order": 3,
@@ -14287,9 +13751,7 @@
                 "ar": "المبيت في منى ليلاً.",
                 "sw": "Kulala Mina usiku."
               },
-              "drawable_refs": [
-                "@drawable/fgh"
-              ]
+              "drawable_refs": ["@drawable/fgh"]
             }
           ],
           "recitations": []
@@ -14317,10 +13779,7 @@
                 "ar": "التوجه إلى عرفات بعد أداء صلاة الفجر في منى.",
                 "sw": "Baada ya kuswali Alfajiri huko Mina, ondoka kuelekea Arafat."
               },
-              "drawable_refs": [
-                "@drawable/ghi",
-                "@drawable/hij"
-              ]
+              "drawable_refs": ["@drawable/ghi", "@drawable/hij"]
             },
             {
               "order": 2,
@@ -14332,9 +13791,7 @@
                 "ar": "أداء صلاة الظهر في عرفات.",
                 "sw": "Swali Adhuhuri huko Arafat."
               },
-              "drawable_refs": [
-                "@drawable/bcd"
-              ]
+              "drawable_refs": ["@drawable/bcd"]
             },
             {
               "order": 3,
@@ -14346,9 +13803,7 @@
                 "ar": "الوقوف بعرفات.",
                 "sw": "Kusimama (Wuquf) katika uwanda wa Arafat."
               },
-              "drawable_refs": [
-                "@drawable/ijk"
-              ]
+              "drawable_refs": ["@drawable/ijk"]
             },
             {
               "order": 4,
@@ -14360,9 +13815,7 @@
                 "ar": "أداء صلاة العصر في عرفات.",
                 "sw": "Swali Alasiri huko Arafat."
               },
-              "drawable_refs": [
-                "@drawable/jkl"
-              ]
+              "drawable_refs": ["@drawable/jkl"]
             },
             {
               "order": 5,
@@ -14374,10 +13827,7 @@
                 "ar": "الإفاضة بعد غروب الشمس إلى مزدلفة دون صلاة المغرب في عرفات.",
                 "sw": "Baada ya jua kuzama, ondoka kuelekea Muzdalifah bila kuswali Magharibi."
               },
-              "drawable_refs": [
-                "@drawable/klm",
-                "@drawable/lmn"
-              ]
+              "drawable_refs": ["@drawable/klm", "@drawable/lmn"]
             },
             {
               "order": 6,
@@ -14389,9 +13839,7 @@
                 "ar": "أداء صلاتي المغرب والعشاء جمعًا في مزدلفة وقت العشاء.",
                 "sw": "Huko Muzdalifah wakati wa Isha, swali Magharibi na Isha kwa pamoja."
               },
-              "drawable_refs": [
-                "@drawable/mno"
-              ]
+              "drawable_refs": ["@drawable/mno"]
             },
             {
               "order": 7,
@@ -14403,9 +13851,7 @@
                 "ar": "المبيت في مزدلفة.",
                 "sw": "Kulala Muzdalifah usiku."
               },
-              "drawable_refs": [
-                "@drawable/lmn"
-              ]
+              "drawable_refs": ["@drawable/lmn"]
             }
           ],
           "recitations": []
@@ -14433,10 +13879,7 @@
                 "ar": "الانطلاق إلى منى بعد أداء صلاة الفجر في مزدلفة.",
                 "sw": "Baada ya kuswali Alfajiri huko Muzdalifah, ondoka kuelekea Mina."
               },
-              "drawable_refs": [
-                "@drawable/mno",
-                "@drawable/cde"
-              ]
+              "drawable_refs": ["@drawable/mno", "@drawable/cde"]
             },
             {
               "order": 2,
@@ -14448,9 +13891,7 @@
                 "ar": "رمي جمرة العقبة الكبرى.",
                 "sw": "Kupiga mawe (Rami) katika nguzo kubwa (Jamarat al-Aqabah)."
               },
-              "drawable_refs": [
-                "@drawable/opq"
-              ]
+              "drawable_refs": ["@drawable/opq"]
             },
             {
               "order": 3,
@@ -14462,9 +13903,7 @@
                 "ar": "ذبح الهدي (القرباني).",
                 "sw": "Kuchinja mnyama wa sadaka (Hadyi/Qurbani)."
               },
-              "drawable_refs": [
-                "@drawable/pqr"
-              ]
+              "drawable_refs": ["@drawable/pqr"]
             },
             {
               "order": 4,
@@ -14476,9 +13915,7 @@
                 "ar": "حلق شعر الرأس أو تقصيره.",
                 "sw": "Kunyoa au kupunguza nywele za kichwa (Halq au Taqsir)."
               },
-              "drawable_refs": [
-                "@drawable/qrs"
-              ]
+              "drawable_refs": ["@drawable/qrs"]
             },
             {
               "order": 5,
@@ -14490,10 +13927,7 @@
                 "ar": "التوجه إلى مكة المكرمة لأداء طواف الزيارة (الإفاضة).",
                 "sw": "Kwenda Makkah Tukufu kufanya Tawaf al-Ziyarah."
               },
-              "drawable_refs": [
-                "@drawable/cde",
-                "@drawable/rst"
-              ]
+              "drawable_refs": ["@drawable/cde", "@drawable/rst"]
             },
             {
               "order": 6,
@@ -14505,9 +13939,7 @@
                 "ar": "المبيت في منى ليلاً.",
                 "sw": "Kurudi na kulala Mina usiku."
               },
-              "drawable_refs": [
-                "@drawable/fgh"
-              ]
+              "drawable_refs": ["@drawable/fgh"]
             }
           ],
           "recitations": []
@@ -14535,9 +13967,7 @@
                 "ar": "رمي الجمرات في منى من بعد الزوال إلى طلوع الفجر الصادق.",
                 "sw": "Fanya Rami huko Mina kuanzia Zawal (adhuhuri) hadi kabla ya alfajiri (Subh Sadiq)."
               },
-              "drawable_refs": [
-                "@drawable/cde"
-              ]
+              "drawable_refs": ["@drawable/cde"]
             },
             {
               "order": 2,
@@ -14549,9 +13979,7 @@
                 "ar": "رمي الجمرة الصغرى ثم الوسطى ثم الكبرى.",
                 "sw": "Piga mawe nguzo ndogo, kisha ya kati, kisha kubwa."
               },
-              "drawable_refs": [
-                "@drawable/opq"
-              ]
+              "drawable_refs": ["@drawable/opq"]
             },
             {
               "order": 3,
@@ -14563,10 +13991,7 @@
                 "ar": "أداء طواف الزيارة اليوم لمن لم يؤدِّه بالأمس.",
                 "sw": "Fanya Tawaf al-Ziyarah leo ikiwa hukuifanya jana."
               },
-              "drawable_refs": [
-                "@drawable/cde",
-                "@drawable/rst"
-              ]
+              "drawable_refs": ["@drawable/cde", "@drawable/rst"]
             },
             {
               "order": 4,
@@ -14578,9 +14003,7 @@
                 "ar": "المبيت في منى ليلاً.",
                 "sw": "Kulala Mina usiku."
               },
-              "drawable_refs": [
-                "@drawable/fgh"
-              ]
+              "drawable_refs": ["@drawable/fgh"]
             }
           ],
           "recitations": []
@@ -14608,9 +14031,7 @@
                 "ar": "رمي الجمرات في منى من بعد الزوال إلى طلوع الفجر الصادق.",
                 "sw": "Fanya Rami huko Mina kuanzia baada ya Zawal hadi Subh Sadiq."
               },
-              "drawable_refs": [
-                "@drawable/cde"
-              ]
+              "drawable_refs": ["@drawable/cde"]
             },
             {
               "order": 2,
@@ -14622,9 +14043,7 @@
                 "ar": "رمي الجمرة الصغرى فالوسطى فالكبرى.",
                 "sw": "Piga mawe nguzo ndogo, ya kati na kubwa."
               },
-              "drawable_refs": [
-                "@drawable/opq"
-              ]
+              "drawable_refs": ["@drawable/opq"]
             },
             {
               "order": 3,
@@ -14636,10 +14055,7 @@
                 "ar": "إن لم يكن قد أدّى طواف الزيارة حتى الآن فيجب أداؤه اليوم دون تأخير.",
                 "sw": "Ikiwa bado hujafanya Tawaf al-Ziyarah, ifanye leo bila kuchelewa."
               },
-              "drawable_refs": [
-                "@drawable/cde",
-                "@drawable/rst"
-              ]
+              "drawable_refs": ["@drawable/cde", "@drawable/rst"]
             },
             {
               "order": 4,
@@ -14651,9 +14067,7 @@
                 "ar": "الخروج من منى قبل المغرب، ومن بقي إلى ليلة ١٣ ذي الحجة فلا ينفر إلا بعد رمي الجمرات يوم ١٣.",
                 "sw": "Ondoka Mina kabla ya Magharibi; ukibaki hadi usiku wa tarehe 13 Dhul-Hijjah, usiondoke asubuhi kabla ya kupiga mawe nguzo."
               },
-              "drawable_refs": [
-                "@drawable/cde"
-              ]
+              "drawable_refs": ["@drawable/cde"]
             }
           ],
           "recitations": []
@@ -14710,20 +14124,12 @@
             "text": "હજ કા પાંચવા દિન (12 જુલ હિજ્જહ)"
           }
         ],
-        "non_logo_drawables": [
-          "@drawable/main_img"
-        ],
-        "source_scripts": [
-          "gujarati"
-        ],
-        "source_defects": [
-          "flowchart_icon_dependency"
-        ]
+        "non_logo_drawables": ["@drawable/main_img"],
+        "source_scripts": ["gujarati"],
+        "source_defects": ["flowchart_icon_dependency"]
       },
       "review_status": "verified",
-      "review_issue_ids": [
-        "ISS-013"
-      ]
+      "review_issue_ids": ["ISS-013"]
     },
     {
       "id": "hajj_umrah_02_talbiyah",
@@ -14826,11 +14232,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -14981,11 +14383,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -15092,11 +14490,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -15316,10 +14710,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "arabic"],
         "source_defects": [
           "missing_translation_in_source",
           "missing_source_reference",
@@ -15327,10 +14718,7 @@
         ]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-004",
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-004", "ISS-006"]
     },
     {
       "id": "good_manners_01_offering_salam",
@@ -15429,10 +14817,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -15535,10 +14920,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -15699,10 +15081,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -15809,11 +15188,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -15916,10 +15291,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -16042,11 +15414,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "needs_scholar_review",
@@ -16149,10 +15517,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
+        "source_scripts": ["gujarati", "devanagari"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -16243,13 +15608,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
-        "source_defects": [
-          "missing_source_reference"
-        ]
+        "source_scripts": ["gujarati", "devanagari"],
+        "source_defects": ["missing_source_reference"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -16339,13 +15699,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
-        "source_defects": [
-          "missing_source_reference"
-        ]
+        "source_scripts": ["gujarati", "devanagari"],
+        "source_defects": ["missing_source_reference"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -16435,14 +15790,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "missing_source_reference"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["missing_source_reference"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -16532,13 +15881,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
-        "source_defects": [
-          "missing_source_reference"
-        ]
+        "source_scripts": ["gujarati", "devanagari"],
+        "source_defects": ["missing_source_reference"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -16628,14 +15972,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "missing_source_reference"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["missing_source_reference"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -16725,12 +16063,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati"
-        ],
-        "source_defects": [
-          "missing_source_reference"
-        ]
+        "source_scripts": ["gujarati"],
+        "source_defects": ["missing_source_reference"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -16820,13 +16154,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari"
-        ],
-        "source_defects": [
-          "missing_source_reference"
-        ]
+        "source_scripts": ["gujarati", "devanagari"],
+        "source_defects": ["missing_source_reference"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -16945,11 +16274,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -17056,11 +16381,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -17167,11 +16488,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -17290,19 +16607,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "minor_transliteration_typo"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["minor_transliteration_typo"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-006"]
     },
     {
       "id": "natural_phenomena_05_strong_windstorm",
@@ -17417,11 +16726,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -17727,14 +17032,8 @@
             "text": "ઔર અગર કુરબાની મેં એક સે જ્યાદા હિસ્સે હો તો મીન (مِنْ) કે બાદ સબ લોગો કે નામ લે।"
           }
         ],
-        "non_logo_drawables": [
-          "@drawable/qurbani"
-        ],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "non_logo_drawables": ["@drawable/qurbani"],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": [
           "missing_translation_in_source",
           "transliteration_typo",
@@ -17742,10 +17041,7 @@
         ]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-004",
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-004", "ISS-006"]
     },
     {
       "id": "qurbani_aqiqah_02_boy_aqiqah",
@@ -17864,11 +17160,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -17991,11 +17283,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -18665,20 +17953,14 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": [
           "non_prophetic_devotional_header",
           "missing_source_reference"
         ]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-009"
-      ]
+      "review_issue_ids": ["ISS-009"]
     },
     {
       "id": "azan_iqamah_02_dua_after_azan",
@@ -18793,19 +18075,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "extra_devotional_clauses_attributed_to_bukhari"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["extra_devotional_clauses_attributed_to_bukhari"]
       },
       "review_status": "needs_scholar_review",
-      "review_issue_ids": [
-        "ISS-008"
-      ]
+      "review_issue_ids": ["ISS-008"]
     },
     {
       "id": "azan_iqamah_03_dua_after_maghrib_azan",
@@ -18908,11 +18182,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",
@@ -19043,14 +18313,8 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "minor_translation_typo"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["minor_translation_typo"]
       },
       "review_status": "verified",
       "review_issue_ids": []
@@ -19168,19 +18432,11 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
-        "source_defects": [
-          "minor_transliteration_typo"
-        ]
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
+        "source_defects": ["minor_transliteration_typo"]
       },
       "review_status": "needs_editorial_review",
-      "review_issue_ids": [
-        "ISS-006"
-      ]
+      "review_issue_ids": ["ISS-006"]
     },
     {
       "id": "repentance_istighfar_03_when_sin_occurs",
@@ -19299,11 +18555,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "needs_scholar_review",
@@ -19439,11 +18691,7 @@
           }
         ],
         "non_logo_drawables": [],
-        "source_scripts": [
-          "gujarati",
-          "devanagari",
-          "arabic"
-        ],
+        "source_scripts": ["gujarati", "devanagari", "arabic"],
         "source_defects": []
       },
       "review_status": "verified",

@@ -39,7 +39,8 @@
       else {
         sub = "issues";
         const q = new URLSearchParams();
-        if (s.filters.state && s.filters.state !== "open") q.set("state", s.filters.state);
+        if (s.filters.state && s.filters.state !== "open")
+          q.set("state", s.filters.state);
         if (s.filters.q) q.set("q", s.filters.q);
         if (s.page > 1) q.set("page", String(s.page));
         qs = q.toString();
@@ -72,7 +73,10 @@
       s.view = "ticket";
       s.detail = { type: "ticket", id: decodeURIComponent(b) };
     } else if (a === "crash" && /^[a-f0-9]{64}$/.test(b || "")) {
-      s.tab="issues"; s.source="crashes"; s.view="crash"; s.detail={type:"crash",id:b};
+      s.tab = "issues";
+      s.source = "crashes";
+      s.view = "crash";
+      s.detail = { type: "crash", id: b };
     } else if (a === "issues" && b === "new") {
       s.tab = "issues";
       s.source = "github";

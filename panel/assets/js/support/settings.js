@@ -28,8 +28,13 @@
       if (!NS.isCurrent(gen)) return;
     } catch (err) {
       if (!NS.isCurrent(gen)) return;
-      host.innerHTML = NS.ui.errorBanner(err.message || "Failed to load settings", "retry-settings");
-      host.querySelector("[data-sr-act='retry-settings']")?.addEventListener("click", () => render(host, gen));
+      host.innerHTML = NS.ui.errorBanner(
+        err.message || "Failed to load settings",
+        "retry-settings",
+      );
+      host
+        .querySelector("[data-sr-act='retry-settings']")
+        ?.addEventListener("click", () => render(host, gen));
       return;
     }
 
@@ -39,7 +44,9 @@
       `<div class="sr-ov-equal">` +
       `<div class="sr-card" style="display:grid;gap:12px">` +
       `<div class="sr-card-head"><h3>${ic("shield")} GitHub App Integration</h3>` +
-      (isConfigured ? NS.ui.badge("Configured", "open") : NS.ui.badge("Incomplete", "danger")) +
+      (isConfigured
+        ? NS.ui.badge("Configured", "open")
+        : NS.ui.badge("Incomplete", "danger")) +
       `</div>` +
       (cfg
         ? `<div class="sr-kv-row"><span class="sr-muted">Repository</span><strong class="sr-mono">${esc(cfg.owner)}/${esc(cfg.repo)}</strong></div>` +
@@ -89,7 +96,9 @@
           `<pre><code>${esc(JSON.stringify(res, null, 2))}</code></pre></div>`;
         NS.toast("GitHub connection verified");
       } catch (err) {
-        outEl.innerHTML = NS.ui.errorBanner(err.message || "Connection test failed");
+        outEl.innerHTML = NS.ui.errorBanner(
+          err.message || "Connection test failed",
+        );
       } finally {
         btn.disabled = false;
       }
@@ -104,27 +113,33 @@
           `<div class="sr-code-block"><div class="sr-code-head"><span>Diagnostics</span></div>` +
           `<pre><code>${esc(JSON.stringify(res, null, 2))}</code></pre></div>`;
       } catch (err) {
-        outEl.innerHTML = NS.ui.errorBanner(err.message || "Diagnostics failed");
+        outEl.innerHTML = NS.ui.errorBanner(
+          err.message || "Diagnostics failed",
+        );
       } finally {
         btn.disabled = false;
       }
     });
 
-    host.querySelector("#sr-set-labels")?.addEventListener("click", async (e) => {
-      const btn = e.currentTarget;
-      btn.disabled = true;
-      try {
-        const res = await NS.api.initDefaultLabels();
-        outEl.innerHTML =
-          `<div class="sr-code-block"><div class="sr-code-head"><span>Labels Initialized</span></div>` +
-          `<pre><code>${esc(JSON.stringify(res, null, 2))}</code></pre></div>`;
-        NS.toast("Repository labels verified");
-      } catch (err) {
-        outEl.innerHTML = NS.ui.errorBanner(err.message || "Label initialization failed");
-      } finally {
-        btn.disabled = false;
-      }
-    });
+    host
+      .querySelector("#sr-set-labels")
+      ?.addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try {
+          const res = await NS.api.initDefaultLabels();
+          outEl.innerHTML =
+            `<div class="sr-code-block"><div class="sr-code-head"><span>Labels Initialized</span></div>` +
+            `<pre><code>${esc(JSON.stringify(res, null, 2))}</code></pre></div>`;
+          NS.toast("Repository labels verified");
+        } catch (err) {
+          outEl.innerHTML = NS.ui.errorBanner(
+            err.message || "Label initialization failed",
+          );
+        } finally {
+          btn.disabled = false;
+        }
+      });
 
     host.querySelector("#sr-set-upload-test")?.addEventListener("click", () => {
       NS.confirmBox({
@@ -139,7 +154,9 @@
               `<div style="margin-top:6px"><a href="${esc(res.url)}" target="_blank" rel="noopener noreferrer" class="sr-mono" style="font-size:12px;word-break:break-all">${esc(res.url)}</a></div>`;
             NS.toast("Image upload pipeline verified");
           } catch (err) {
-            upOutEl.innerHTML = NS.ui.errorBanner(err.message || "Upload test failed");
+            upOutEl.innerHTML = NS.ui.errorBanner(
+              err.message || "Upload test failed",
+            );
           }
         },
       });

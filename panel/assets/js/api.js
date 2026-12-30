@@ -247,7 +247,10 @@ window.api = (() => {
 
   // Authenticated file download (exports, backups): fetch with the bearer token, save as a Blob.
   async function download(path, fallbackName = "download") {
-    const res = await request(path, { method: "GET", headers: { Accept: "*/*" } });
+    const res = await request(path, {
+      method: "GET",
+      headers: { Accept: "*/*" },
+    });
     if (!res.ok) {
       await asJson(res); // throws a structured error
     }

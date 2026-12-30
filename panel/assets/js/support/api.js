@@ -55,11 +55,16 @@
     const form = new FormData();
     form.append("file", file, file.name || "attachment.png");
 
-    if (typeof XMLHttpRequest !== "undefined" && root.api && typeof root.api.ready === "function") {
+    if (
+      typeof XMLHttpRequest !== "undefined" &&
+      root.api &&
+      typeof root.api.ready === "function"
+    ) {
       try {
         await root.api.ready();
         const cfg = root.api.config;
-        const tokenKey = (cfg && cfg.defaults && cfg.defaults.token_key) || "nea_access_token";
+        const tokenKey =
+          (cfg && cfg.defaults && cfg.defaults.token_key) || "nea_access_token";
         const readTok = () => {
           try {
             return localStorage.getItem(tokenKey);
@@ -89,7 +94,12 @@
                 });
               };
               xhr.upload.onload = () => {
-                onProgress({ loaded: file.size || 0, total: file.size || 0, percent: 99, phase: "processing" });
+                onProgress({
+                  loaded: file.size || 0,
+                  total: file.size || 0,
+                  percent: 99,
+                  phase: "processing",
+                });
               };
             }
 
@@ -107,20 +117,29 @@
                 let msg = `HTTP ${xhr.status}`;
                 if (typeof detail === "string") msg = detail;
                 else if (Array.isArray(detail)) {
-                  msg = detail.map((e) => (e && e.msg ? e.msg : JSON.stringify(e))).join(" · ");
+                  msg = detail
+                    .map((e) => (e && e.msg ? e.msg : JSON.stringify(e)))
+                    .join(" · ");
                 } else if (detail && typeof detail === "object") {
-                  msg = detail.message || detail.error || JSON.stringify(detail);
+                  msg =
+                    detail.message || detail.error || JSON.stringify(detail);
                 }
                 reject(new Error(msg));
                 return;
               }
               if (typeof onProgress === "function") {
-                onProgress({ loaded: file.size || 0, total: file.size || 0, percent: 100, phase: "done" });
+                onProgress({
+                  loaded: file.size || 0,
+                  total: file.size || 0,
+                  percent: 100,
+                  phase: "done",
+                });
               }
               resolve({ status: xhr.status, data });
             };
 
-            xhr.onerror = () => reject(new Error("Network error while uploading image"));
+            xhr.onerror = () =>
+              reject(new Error("Network error while uploading image"));
             xhr.onabort = () => reject(new Error("Image upload aborted"));
             xhr.send(form);
           });
@@ -144,7 +163,12 @@
     });
     const parsed = await parseResponse(res);
     if (typeof onProgress === "function") {
-      onProgress({ loaded: file.size || 0, total: file.size || 0, percent: 100, phase: "done" });
+      onProgress({
+        loaded: file.size || 0,
+        total: file.size || 0,
+        percent: 100,
+        phase: "done",
+      });
     }
     return parsed;
   }
@@ -325,10 +349,16 @@
     },
 
     crashDiagnostics(id, params, opts) {
-      return root.api.get(`${BASE}/crashes/${encodeURIComponent(id)}/diagnostics${qs(params)}`, reqOpts(opts));
+      return root.api.get(
+        `${BASE}/crashes/${encodeURIComponent(id)}/diagnostics${qs(params)}`,
+        reqOpts(opts),
+      );
     },
     ticketDiagnostics(id, opts) {
-      return root.api.get(`${BASE}/tickets/${encodeURIComponent(id)}/diagnostics`, reqOpts(opts));
+      return root.api.get(
+        `${BASE}/tickets/${encodeURIComponent(id)}/diagnostics`,
+        reqOpts(opts),
+      );
     },
     listCrashes(opts) {
       return root.api.get(`${BASE}/crashes`, reqOpts(opts));

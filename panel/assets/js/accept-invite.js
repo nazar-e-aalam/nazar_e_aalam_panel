@@ -95,5 +95,9 @@ $("#af").onsubmit = async (e) => {
   }
 };
 
-$("#pw").addEventListener("input", () => { $("#err").textContent = ""; });
-$("#pw2").addEventListener("input", () => { $("#err").textContent = ""; });
+$("#pw").addEventListener("input", () => {
+  $("#err").textContent = "";
+});
+$("#pw2").addEventListener("input", () => {
+  $("#err").textContent = "";
+});

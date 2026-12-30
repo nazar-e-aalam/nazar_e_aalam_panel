@@ -7,7 +7,9 @@
   function extractDerivedMeta(body) {
     const text = String(body || "");
     const get = (label) => {
-      const m = text.match(new RegExp(`\\*\\*${label}:\\*\\*\\s*([^\\n]+)`, "i"));
+      const m = text.match(
+        new RegExp(`\\*\\*${label}:\\*\\*\\s*([^\\n]+)`, "i"),
+      );
       return m ? m[1].trim() : "";
     };
     return {
@@ -122,21 +124,29 @@
       if (!NS.isCurrent(gen) || err.name === "AbortError") return;
       host.innerHTML =
         `<button type="button" class="sr-btn sr-btn-sm" id="sr-det-back2">${ic("chevron-left", "sr-ic-sm")} Back to issues</button>` +
-        NS.ui.errorBanner(err.message || "Failed to load issue", "retry-issue-det");
+        NS.ui.errorBanner(
+          err.message || "Failed to load issue",
+          "retry-issue-det",
+        );
       host.querySelector("#sr-det-back2")?.addEventListener("click", () => {
         NS.state.view = "list";
         NS.state.detail = null;
         NS.renderWorkspace();
       });
-      host.querySelector("[data-sr-act='retry-issue-det']")?.addEventListener("click", () => {
-        renderIssueDetail(host, number, gen);
-      });
+      host
+        .querySelector("[data-sr-act='retry-issue-det']")
+        ?.addEventListener("click", () => {
+          renderIssueDetail(host, number, gen);
+        });
       return;
     }
 
-    const bodyMd = NS.markdown.render(issue.body || "_No description provided._", {
-      linkIssueNumbers: true,
-    });
+    const bodyMd = NS.markdown.render(
+      issue.body || "_No description provided._",
+      {
+        linkIssueNumbers: true,
+      },
+    );
     const derived = extractDerivedMeta(issue.body);
 
     const stateBadge =
@@ -162,7 +172,9 @@
     const timelineHtml = timeline
       .map((ev) => {
         if (ev.event === "commented" || (!ev.event && ev.body != null)) {
-          const cMd = NS.markdown.render(ev.body || "", { linkIssueNumbers: true });
+          const cMd = NS.markdown.render(ev.body || "", {
+            linkIssueNumbers: true,
+          });
           const cid = ev.id;
           return (
             `<div class="sr-comment" data-comment-id="${esc(cid)}">` +
@@ -222,7 +234,13 @@
       `<div class="sr-detail-meta">` +
       `${stateBadge}` +
       (issue.pinned ? NS.ui.badge("Pinned", "warn", "pin") : "") +
-      (issue.locked ? NS.ui.badge(`Locked${issue.active_lock_reason ? ` (${issue.active_lock_reason})` : ""}`, "warn", "lock") : "") +
+      (issue.locked
+        ? NS.ui.badge(
+            `Locked${issue.active_lock_reason ? ` (${issue.active_lock_reason})` : ""}`,
+            "warn",
+            "lock",
+          )
+        : "") +
       `<span><strong>@${esc(issue.user?.login || "unknown")}</strong> opened this issue <span title="${esc(NS.ui.fullTime(issue.created_at))}">${esc(NS.ui.relTime(issue.created_at))}</span> · <span class="sr-num">${issue.comments || 0}</span> comments</span>` +
       `</div>` +
       `</div>` +
@@ -276,10 +294,18 @@
       `</div>` +
       `<div class="sr-side-block">` +
       `<div class="sr-side-head"><span>Metadata</span></div>` +
-      (derived.platform ? `<div class="sr-kv-row"><span class="sr-muted">Platform</span><strong>${esc(derived.platform)}</strong></div>` : "") +
-      (derived.channel ? `<div class="sr-kv-row"><span class="sr-muted">Channel</span><strong>${esc(derived.channel)}</strong></div>` : "") +
-      (derived.version ? `<div class="sr-kv-row"><span class="sr-muted">Version</span><strong class="sr-mono">${esc(derived.version)}</strong></div>` : "") +
-      (derived.severity ? `<div class="sr-kv-row"><span class="sr-muted">Severity</span><strong>${esc(derived.severity)}</strong></div>` : "") +
+      (derived.platform
+        ? `<div class="sr-kv-row"><span class="sr-muted">Platform</span><strong>${esc(derived.platform)}</strong></div>`
+        : "") +
+      (derived.channel
+        ? `<div class="sr-kv-row"><span class="sr-muted">Channel</span><strong>${esc(derived.channel)}</strong></div>`
+        : "") +
+      (derived.version
+        ? `<div class="sr-kv-row"><span class="sr-muted">Version</span><strong class="sr-mono">${esc(derived.version)}</strong></div>`
+        : "") +
+      (derived.severity
+        ? `<div class="sr-kv-row"><span class="sr-muted">Severity</span><strong>${esc(derived.severity)}</strong></div>`
+        : "") +
       `<div class="sr-kv-row"><span class="sr-muted">Updated</span><span>${esc(NS.ui.relTime(issue.updated_at))}</span></div>` +
       `</div>` +
       (canClose
@@ -296,7 +322,10 @@
       `</div>`;
 
     // Wire lightbox & code copy on body & comments
-    NS.ui.wireMarkdownContainer(host.querySelector("#sr-op-body"), bodyMd.images);
+    NS.ui.wireMarkdownContainer(
+      host.querySelector("#sr-op-body"),
+      bodyMd.images,
+    );
     timeline.forEach((ev) => {
       if (ev.event === "commented" || (!ev.event && ev.body != null)) {
         const el = host.querySelector(`[data-comment-body="${ev.id}"]`);
@@ -307,7 +336,9 @@
 
     // Cross-ref issue links in markdown
     host.querySelectorAll("[data-sr-act='open-issue']").forEach((b) => {
-      b.addEventListener("click", () => NS.openIssueDetail(Number(b.dataset.num)));
+      b.addEventListener("click", () =>
+        NS.openIssueDetail(Number(b.dataset.num)),
+      );
     });
 
     host.querySelector("#sr-det-back").addEventListener("click", () => {
@@ -339,17 +370,20 @@
       titleEditRow.hidden = true;
       titleView.hidden = false;
     });
-    host.querySelector("#sr-title-save")?.addEventListener("click", async () => {
-      const nextTitle = host.querySelector("#sr-title-input").value.trim();
-      if (nextTitle.length < 3) return NS.toast("Title must be at least 3 characters", true);
-      try {
-        await NS.api.editIssue(number, { title: nextTitle });
-        NS.toast("Title updated");
-        renderIssueDetail(host, number, gen);
-      } catch (err) {
-        NS.toast(err.message || "Update failed", true);
-      }
-    });
+    host
+      .querySelector("#sr-title-save")
+      ?.addEventListener("click", async () => {
+        const nextTitle = host.querySelector("#sr-title-input").value.trim();
+        if (nextTitle.length < 3)
+          return NS.toast("Title must be at least 3 characters", true);
+        try {
+          await NS.api.editIssue(number, { title: nextTitle });
+          NS.toast("Title updated");
+          renderIssueDetail(host, number, gen);
+        } catch (err) {
+          NS.toast(err.message || "Update failed", true);
+        }
+      });
 
     // Inline OP Body Edit
     host.querySelector("#sr-edit-op")?.addEventListener("click", () => {
@@ -413,7 +447,9 @@
               if (urls.length) {
                 body +=
                   (body ? "\n\n" : "") +
-                  urls.map((u) => `<img src="${u}" width="180" alt="Screenshot">`).join("\n");
+                  urls
+                    .map((u) => `<img src="${u}" width="180" alt="Screenshot">`)
+                    .join("\n");
               }
             }
             await NS.api.addComment(number, body);
@@ -428,29 +464,36 @@
         },
       });
 
-      host.querySelector("#sr-btn-close-issue")?.addEventListener("click", async () => {
-        const comment = mainCommentEditor.getValue().trim() || null;
-        try {
-          await NS.api.changeIssueState(number, "close", { reason: "completed", comment });
-          if (comment) mainCommentEditor.clearDraft();
-          NS.toast(`Closed #${number}`);
-          renderIssueDetail(host, number, gen);
-        } catch (err) {
-          NS.toast(err.message || "Close failed", true);
-        }
-      });
+      host
+        .querySelector("#sr-btn-close-issue")
+        ?.addEventListener("click", async () => {
+          const comment = mainCommentEditor.getValue().trim() || null;
+          try {
+            await NS.api.changeIssueState(number, "close", {
+              reason: "completed",
+              comment,
+            });
+            if (comment) mainCommentEditor.clearDraft();
+            NS.toast(`Closed #${number}`);
+            renderIssueDetail(host, number, gen);
+          } catch (err) {
+            NS.toast(err.message || "Close failed", true);
+          }
+        });
 
-      host.querySelector("#sr-btn-reopen-issue")?.addEventListener("click", async () => {
-        const comment = mainCommentEditor.getValue().trim() || null;
-        try {
-          await NS.api.changeIssueState(number, "reopen", { comment });
-          if (comment) mainCommentEditor.clearDraft();
-          NS.toast(`Reopened #${number}`);
-          renderIssueDetail(host, number, gen);
-        } catch (err) {
-          NS.toast(err.message || "Reopen failed", true);
-        }
-      });
+      host
+        .querySelector("#sr-btn-reopen-issue")
+        ?.addEventListener("click", async () => {
+          const comment = mainCommentEditor.getValue().trim() || null;
+          try {
+            await NS.api.changeIssueState(number, "reopen", { comment });
+            if (comment) mainCommentEditor.clearDraft();
+            NS.toast(`Reopened #${number}`);
+            renderIssueDetail(host, number, gen);
+          } catch (err) {
+            NS.toast(err.message || "Reopen failed", true);
+          }
+        });
     }
 
     // Quote OP & Comments
@@ -471,7 +514,9 @@
         const cid = btn.dataset.editComment;
         const c = timeline.find((x) => String(x.id) === String(cid));
         const bodyDiv = host.querySelector(`[data-comment-body="${cid}"]`);
-        const editHost = host.querySelector(`[data-comment-edit-host="${cid}"]`);
+        const editHost = host.querySelector(
+          `[data-comment-edit-host="${cid}"]`,
+        );
         if (!c || !bodyDiv || !editHost) return;
         bodyDiv.hidden = true;
         editHost.hidden = false;
@@ -494,11 +539,13 @@
             }
           },
         });
-        editHost.querySelector("[data-cancel-c]")?.addEventListener("click", () => {
-          cEd.destroy();
-          editHost.hidden = true;
-          bodyDiv.hidden = false;
-        });
+        editHost
+          .querySelector("[data-cancel-c]")
+          ?.addEventListener("click", () => {
+            cEd.destroy();
+            editHost.hidden = true;
+            bodyDiv.hidden = false;
+          });
       });
     });
 
@@ -523,59 +570,74 @@
     });
 
     // Sidebar Pickers
-    host.querySelector("#sr-side-labels")?.addEventListener("click", async (e) => {
-      const anchor = e.currentTarget;
-      try {
-        const allLabels = await NS.api.getAllLabels();
-        let nextLabels = (issue.labels || []).map((l) => l.name);
-        NS.ui.openPopover({
-          anchor,
-          title: "Select labels",
-          items: allLabels.map((l) => ({ value: l.name, label: l.name, desc: l.description, color: l.color })),
-          selected: nextLabels,
-          multi: true,
-          onChange(vals) {
-            nextLabels = vals;
-          },
-          async onApply(vals) {
-            try {
-              await NS.api.editIssue(number, { labels: vals });
-              NS.toast("Labels updated");
-              renderIssueDetail(host, number, gen);
-            } catch (err) {
-              NS.toast(err.message || "Failed to update labels", true);
-            }
-          },
-        });
-      } catch (err) {
-        NS.toast(err.message || "Failed to load labels", true);
-      }
-    });
+    host
+      .querySelector("#sr-side-labels")
+      ?.addEventListener("click", async (e) => {
+        const anchor = e.currentTarget;
+        try {
+          const allLabels = await NS.api.getAllLabels();
+          let nextLabels = (issue.labels || []).map((l) => l.name);
+          NS.ui.openPopover({
+            anchor,
+            title: "Select labels",
+            items: allLabels.map((l) => ({
+              value: l.name,
+              label: l.name,
+              desc: l.description,
+              color: l.color,
+            })),
+            selected: nextLabels,
+            multi: true,
+            onChange(vals) {
+              nextLabels = vals;
+            },
+            async onApply(vals) {
+              try {
+                await NS.api.editIssue(number, { labels: vals });
+                NS.toast("Labels updated");
+                renderIssueDetail(host, number, gen);
+              } catch (err) {
+                NS.toast(err.message || "Failed to update labels", true);
+              }
+            },
+          });
+        } catch (err) {
+          NS.toast(err.message || "Failed to load labels", true);
+        }
+      });
 
-    host.querySelector("#sr-side-assign")?.addEventListener("click", async (e) => {
-      const anchor = e.currentTarget;
-      try {
-        const users = await NS.api.getAllAssignees();
-        NS.ui.openPopover({
-          anchor,
-          title: "Assignees",
-          items: users.map((u) => ({ value: u.login, label: u.login, avatar: u })),
-          selected: (issue.assignees || []).map((u) => u.login),
-          multi: true,
-          async onApply(vals) {
-            try {
-              await NS.api.editIssue(number, { assignees: vals.slice(0, 10) });
-              NS.toast("Assignees updated");
-              renderIssueDetail(host, number, gen);
-            } catch (err) {
-              NS.toast(err.message || "Failed to update assignees", true);
-            }
-          },
-        });
-      } catch (err) {
-        NS.toast(err.message || "Failed to load assignees", true);
-      }
-    });
+    host
+      .querySelector("#sr-side-assign")
+      ?.addEventListener("click", async (e) => {
+        const anchor = e.currentTarget;
+        try {
+          const users = await NS.api.getAllAssignees();
+          NS.ui.openPopover({
+            anchor,
+            title: "Assignees",
+            items: users.map((u) => ({
+              value: u.login,
+              label: u.login,
+              avatar: u,
+            })),
+            selected: (issue.assignees || []).map((u) => u.login),
+            multi: true,
+            async onApply(vals) {
+              try {
+                await NS.api.editIssue(number, {
+                  assignees: vals.slice(0, 10),
+                });
+                NS.toast("Assignees updated");
+                renderIssueDetail(host, number, gen);
+              } catch (err) {
+                NS.toast(err.message || "Failed to update assignees", true);
+              }
+            },
+          });
+        } catch (err) {
+          NS.toast(err.message || "Failed to load assignees", true);
+        }
+      });
 
     host.querySelector("#sr-side-ms")?.addEventListener("click", async (e) => {
       const anchor = e.currentTarget;
@@ -584,11 +646,16 @@
         NS.ui.openPopover({
           anchor,
           title: "Milestone",
-          items: miles.map((m) => ({ value: String(m.number), label: m.title })),
+          items: miles.map((m) => ({
+            value: String(m.number),
+            label: m.title,
+          })),
           selected: issue.milestone ? [String(issue.milestone.number)] : [],
           async onChange(val) {
             try {
-              await NS.api.editIssue(number, { milestone: val ? Number(val) : null });
+              await NS.api.editIssue(number, {
+                milestone: val ? Number(val) : null,
+              });
               NS.toast("Milestone updated");
               renderIssueDetail(host, number, gen);
             } catch (err) {
@@ -637,7 +704,11 @@
         ],
         async onChange(reason) {
           try {
-            await NS.api.changeIssueState(number, "lock", reason ? { lock_reason: reason } : {});
+            await NS.api.changeIssueState(
+              number,
+              "lock",
+              reason ? { lock_reason: reason } : {},
+            );
             NS.toast("Conversation locked");
             renderIssueDetail(host, number, gen);
           } catch (err) {
@@ -647,15 +718,19 @@
       });
     });
 
-    host.querySelector("#sr-close-np-btn")?.addEventListener("click", async () => {
-      try {
-        await NS.api.changeIssueState(number, "close", { reason: "not_planned" });
-        NS.toast(`Closed #${number} as not planned`);
-        renderIssueDetail(host, number, gen);
-      } catch (err) {
-        NS.toast(err.message || "Close failed", true);
-      }
-    });
+    host
+      .querySelector("#sr-close-np-btn")
+      ?.addEventListener("click", async () => {
+        try {
+          await NS.api.changeIssueState(number, "close", {
+            reason: "not_planned",
+          });
+          NS.toast(`Closed #${number} as not planned`);
+          renderIssueDetail(host, number, gen);
+        } catch (err) {
+          NS.toast(err.message || "Close failed", true);
+        }
+      });
   }
 
   async function renderTicketDetail(host, ticketId, gen) {
@@ -682,7 +757,9 @@
       if (!NS.isCurrent(gen)) return;
     } catch (err) {
       if (!NS.isCurrent(gen)) return;
-      host.innerHTML = NS.ui.errorBanner(err.message || "Failed to load ticket");
+      host.innerHTML = NS.ui.errorBanner(
+        err.message || "Failed to load ticket",
+      );
       return;
     }
 
@@ -715,7 +792,10 @@
         : "") +
       `</div>` +
       `<div class="sr-detail-meta">` +
-      NS.ui.badge(ticket.status.replace("_", " "), ticket.status === "open" ? "open" : isClosed ? "closed" : "warn") +
+      NS.ui.badge(
+        ticket.status.replace("_", " "),
+        ticket.status === "open" ? "open" : isClosed ? "closed" : "warn",
+      ) +
       NS.ui.badge(ticket.category, "neutral") +
       `<span class="sr-mono">${esc(ticket.id)}</span>` +
       `<span>· submitted ${esc(NS.ui.relTime(ticket.created_at))}</span>` +
@@ -756,12 +836,20 @@
           : "") +
       `</div>`;
 
-    const diagHost=host.querySelector('#sr-ticket-diagnostics');
-    NS.api.ticketDiagnostics(ticketId).then(result=>{
-      if(!diagHost.isConnected||!NS.isCurrent(gen))return;
-      const fields=Object.entries(result.diagnostics||{});
-      diagHost.innerHTML=fields.length?`<details><summary>Private app diagnostics</summary><div class="sr-crash-fields">${fields.map(([k,v])=>`<div><small>${esc(k.replaceAll('_',' '))}</small><strong>${esc(String(v))}</strong></div>`).join('')}</div></details>`:'<span class="sr-muted">No app diagnostics submitted.</span>';
-    }).catch(err=>{if(diagHost.isConnected)diagHost.textContent='Diagnostics unavailable: '+err.message;});
+    const diagHost = host.querySelector("#sr-ticket-diagnostics");
+    NS.api
+      .ticketDiagnostics(ticketId)
+      .then((result) => {
+        if (!diagHost.isConnected || !NS.isCurrent(gen)) return;
+        const fields = Object.entries(result.diagnostics || {});
+        diagHost.innerHTML = fields.length
+          ? `<details><summary>Private app diagnostics</summary><div class="sr-crash-fields">${fields.map(([k, v]) => `<div><small>${esc(k.replaceAll("_", " "))}</small><strong>${esc(String(v))}</strong></div>`).join("")}</div></details>`
+          : '<span class="sr-muted">No app diagnostics submitted.</span>';
+      })
+      .catch((err) => {
+        if (diagHost.isConnected)
+          diagHost.textContent = "Diagnostics unavailable: " + err.message;
+      });
 
     host.querySelector("#sr-tkt-back").addEventListener("click", () => {
       createdBlobUrls.forEach((u) => {
@@ -796,30 +884,34 @@
       });
     });
 
-    host.querySelector("#sr-tkt-status-sel")?.addEventListener("change", async (e) => {
-      try {
-        await NS.api.changeTicketStatus(ticket.id, e.target.value);
-        NS.toast(`Status updated to ${e.target.value.replace("_", " ")}`);
-        renderTicketDetail(host, ticket.id, gen);
-      } catch (err) {
-        NS.toast(err.message || "Status update failed", true);
-      }
-    });
+    host
+      .querySelector("#sr-tkt-status-sel")
+      ?.addEventListener("change", async (e) => {
+        try {
+          await NS.api.changeTicketStatus(ticket.id, e.target.value);
+          NS.toast(`Status updated to ${e.target.value.replace("_", " ")}`);
+          renderTicketDetail(host, ticket.id, gen);
+        } catch (err) {
+          NS.toast(err.message || "Status update failed", true);
+        }
+      });
 
-    host.querySelector("#sr-tkt-reply-btn")?.addEventListener("click", async (e) => {
-      const ta = host.querySelector("#sr-tkt-reply-ta");
-      const msg = ta.value.trim();
-      if (!msg) return NS.toast("Reply cannot be empty", true);
-      e.currentTarget.disabled = true;
-      try {
-        await NS.api.replyTicket(ticket.id, msg);
-        NS.toast("Private reply sent");
-        renderTicketDetail(host, ticket.id, gen);
-      } catch (err) {
-        e.currentTarget.disabled = false;
-        NS.toast(err.message || "Reply failed", true);
-      }
-    });
+    host
+      .querySelector("#sr-tkt-reply-btn")
+      ?.addEventListener("click", async (e) => {
+        const ta = host.querySelector("#sr-tkt-reply-ta");
+        const msg = ta.value.trim();
+        if (!msg) return NS.toast("Reply cannot be empty", true);
+        e.currentTarget.disabled = true;
+        try {
+          await NS.api.replyTicket(ticket.id, msg);
+          NS.toast("Private reply sent");
+          renderTicketDetail(host, ticket.id, gen);
+        } catch (err) {
+          e.currentTarget.disabled = false;
+          NS.toast(err.message || "Reply failed", true);
+        }
+      });
 
     // Private attachments via authenticated fetch
     const atts = ticket.attachments || [];

@@ -28,7 +28,12 @@
     const tickets = trends?.tickets || [];
     const crashes = trends?.crashes || [];
     if (!days.length) {
-      return NS.ui.emptyState("No trend history", "Activity trends populate from database events.", "", "chart");
+      return NS.ui.emptyState(
+        "No trend history",
+        "Activity trends populate from database events.",
+        "",
+        "chart",
+      );
     }
 
     const totalT = tickets.reduce((a, b) => a + b, 0);
@@ -53,7 +58,8 @@
         const cH = Math.round((cVal / maxVal) * plotH);
         const tY = padT + plotH - tH;
         const cY = padT + plotH - cH;
-        const lbl = idx % 3 === 0 || idx === days.length - 1 ? day.slice(5) : "";
+        const lbl =
+          idx % 3 === 0 || idx === days.length - 1 ? day.slice(5) : "";
         return (
           `<g>` +
           `<title>${NS.esc(day)}: ${tVal} user reports, ${cVal} crashes</title>` +
@@ -92,7 +98,10 @@
   function renderDistributionBars(title, entries, colorFn, note = "") {
     const list = entries.filter(([, count]) => count > 0);
     if (!list.length) {
-      return NS.ui.emptyState(`No ${title.toLowerCase()} data`, "No matching open issues recorded yet.");
+      return NS.ui.emptyState(
+        `No ${title.toLowerCase()} data`,
+        "No matching open issues recorded yet.",
+      );
     }
     const max = Math.max(1, ...list.map(([, c]) => c));
     return (
@@ -109,7 +118,9 @@
           );
         })
         .join("") +
-      (note ? `<div class="sr-muted" style="margin-top:4px">${NS.esc(note)}</div>` : "") +
+      (note
+        ? `<div class="sr-muted" style="margin-top:4px">${NS.esc(note)}</div>`
+        : "") +
       `</div>`
     );
   }
@@ -149,9 +160,13 @@
       const openIss = ghData ? ghData.open_count : "—";
       const closedIss = ghData ? ghData.closed_count : "—";
       const critIss = ghData ? ghData.critical_count : "—";
-      const unresCrashes = dbStats ? dbStats.crashes?.unlinked_groups ?? 0 : "—";
-      const openReports = dbStats ? (dbStats.open || 0) + (dbStats.in_review || 0) : "—";
-      const awaitingResp = dbStats ? dbStats.awaiting_response ?? 0 : "—";
+      const unresCrashes = dbStats
+        ? (dbStats.crashes?.unlinked_groups ?? 0)
+        : "—";
+      const openReports = dbStats
+        ? (dbStats.open || 0) + (dbStats.in_review || 0)
+        : "—";
+      const awaitingResp = dbStats ? (dbStats.awaiting_response ?? 0) : "—";
 
       kpiBox.innerHTML =
         `<div class="sr-kpi-strip">` +
@@ -211,7 +226,8 @@
             NS.switchTab("issues");
           } else if (dest === "tickets" || dest === "tickets-awaiting") {
             NS.state.source = "tickets";
-            NS.state.ticketFilters.status = dest === "tickets-awaiting" ? "open" : "";
+            NS.state.ticketFilters.status =
+              dest === "tickets-awaiting" ? "open" : "";
             NS.switchTab("issues");
           }
         });
@@ -242,10 +258,16 @@
           updateKpis();
           trendsBox.innerHTML =
             `<div class="sr-card-head"><h3>${ic("chart")} 14-day Reliability & Report Trend</h3></div>` +
-            NS.ui.errorBanner(err.message || "Failed to load database stats", "retry-overview-db");
+            NS.ui.errorBanner(
+              err.message || "Failed to load database stats",
+              "retry-overview-db",
+            );
           ticketsBox.innerHTML =
             `<div class="sr-card-head"><h3>${ic("inbox")} User Reports & Activity</h3></div>` +
-            NS.ui.errorBanner(err.message || "Failed to load user reports", "retry-overview-db");
+            NS.ui.errorBanner(
+              err.message || "Failed to load user reports",
+              "retry-overview-db",
+            );
         });
     }
 
@@ -261,7 +283,14 @@
                 `<button type="button" class="sr-link-btn" data-ov-ticket="${esc(t.id)}">${esc(t.title)}</button>` +
                 `<span class="sr-muted">${esc(t.category)} · ${NS.ui.relTime(t.created_at)}</span>` +
                 `</div>` +
-                NS.ui.badge(t.status.replace("_", " "), t.status === "open" ? "open" : t.status === "closed" || t.status === "resolved" ? "closed" : "warn") +
+                NS.ui.badge(
+                  t.status.replace("_", " "),
+                  t.status === "open"
+                    ? "open"
+                    : t.status === "closed" || t.status === "resolved"
+                      ? "closed"
+                      : "warn",
+                ) +
                 `</div>`,
             )
             .join("")
@@ -290,15 +319,21 @@
         `<button type="button" class="sr-btn sr-btn-ghost sr-btn-sm" data-ov-go-tickets>View queue</button></div>` +
         `<div class="sr-row-list">${ticketsHtml}</div>${actHtml}`;
 
-      ticketsBox.querySelector("[data-ov-go-tickets]")?.addEventListener("click", () => {
-        NS.state.source = "tickets";
-        NS.switchTab("issues");
-      });
+      ticketsBox
+        .querySelector("[data-ov-go-tickets]")
+        ?.addEventListener("click", () => {
+          NS.state.source = "tickets";
+          NS.switchTab("issues");
+        });
       ticketsBox.querySelectorAll("[data-ov-ticket]").forEach((b) => {
-        b.addEventListener("click", () => NS.openTicketDetail(b.dataset.ovTicket));
+        b.addEventListener("click", () =>
+          NS.openTicketDetail(b.dataset.ovTicket),
+        );
       });
       ticketsBox.querySelectorAll("[data-ov-issue]").forEach((b) => {
-        b.addEventListener("click", () => NS.openIssueDetail(Number(b.dataset.ovIssue)));
+        b.addEventListener("click", () =>
+          NS.openIssueDetail(Number(b.dataset.ovIssue)),
+        );
       });
     }
 
@@ -319,18 +354,36 @@
             res.open_count > res.sampled_open_count
               ? `Based on latest ${res.sampled_open_count} of ${res.open_count} open issues`
               : "";
-          const catEntries = Object.entries(res.by_category || {}).map(([k, v]) => [k, v]);
-          const platEntries = Object.entries(res.by_platform || {}).map(([k, v]) => [k, v]);
+          const catEntries = Object.entries(res.by_category || {}).map(
+            ([k, v]) => [k, v],
+          );
+          const platEntries = Object.entries(res.by_platform || {}).map(
+            ([k, v]) => [k, v],
+          );
 
           distBox.innerHTML =
             `<div class="sr-card-head"><h3>${ic("tag")} Open Issues Breakdown</h3>` +
             `<span class="sr-muted">${res.sampled_open_count} active issues</span></div>` +
             `<div style="display:grid;gap:14px">` +
             `<div><div class="sr-muted" style="font-weight:700;margin-bottom:6px">By Category</div>` +
-            renderDistributionBars("Category", catEntries, () => "var(--sr-accent)") +
+            renderDistributionBars(
+              "Category",
+              catEntries,
+              () => "var(--sr-accent)",
+            ) +
             `</div>` +
             `<div><div class="sr-muted" style="font-weight:700;margin-bottom:6px">By Platform</div>` +
-            renderDistributionBars("Platform", platEntries, (n) => (n === "ios" ? "var(--sr-closed)" : n === "android" ? "var(--sr-open)" : "var(--sr-neutral)"), sampleNote) +
+            renderDistributionBars(
+              "Platform",
+              platEntries,
+              (n) =>
+                n === "ios"
+                  ? "var(--sr-closed)"
+                  : n === "android"
+                    ? "var(--sr-open)"
+                    : "var(--sr-neutral)",
+              sampleNote,
+            ) +
             `</div>` +
             `</div>`;
 
@@ -347,23 +400,38 @@
                       `<div class="sr-list-main">` +
                       `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">` +
                       `<button type="button" class="sr-link-btn" data-ov-issue="${it.number}">${esc(it.title)}</button>` +
-                      (it.labels || []).slice(0, 3).map((l) => NS.ui.labelChip(l)).join("") +
+                      (it.labels || [])
+                        .slice(0, 3)
+                        .map((l) => NS.ui.labelChip(l))
+                        .join("") +
                       `</div>` +
                       `<span class="sr-muted sr-num">#${it.number} · updated ${NS.ui.relTime(it.updated_at)} · ${it.comments || 0} comments</span>` +
                       `</div>` +
-                      `<div class="sr-avatar-stack">${(it.assignees || []).slice(0, 3).map((u) => NS.ui.avatar(u)).join("")}</div>` +
+                      `<div class="sr-avatar-stack">${(it.assignees || [])
+                        .slice(0, 3)
+                        .map((u) => NS.ui.avatar(u))
+                        .join("")}</div>` +
                       `</div>`,
                   )
                   .join("") +
                 `</div>`
-              : NS.ui.emptyState("No open repository issues", "Create an issue to begin tracking.", "", "issue-open"));
+              : NS.ui.emptyState(
+                  "No open repository issues",
+                  "Create an issue to begin tracking.",
+                  "",
+                  "issue-open",
+                ));
 
-          issuesBox.querySelector("[data-ov-all-issues]")?.addEventListener("click", () => {
-            NS.state.source = "github";
-            NS.switchTab("issues");
-          });
+          issuesBox
+            .querySelector("[data-ov-all-issues]")
+            ?.addEventListener("click", () => {
+              NS.state.source = "github";
+              NS.switchTab("issues");
+            });
           issuesBox.querySelectorAll("[data-ov-issue]").forEach((b) => {
-            b.addEventListener("click", () => NS.openIssueDetail(Number(b.dataset.ovIssue)));
+            b.addEventListener("click", () =>
+              NS.openIssueDetail(Number(b.dataset.ovIssue)),
+            );
           });
 
           const h = res.health || {};
@@ -379,9 +447,14 @@
             `</div>` +
             `<button type="button" class="sr-btn sr-btn-sm" data-ov-settings>${ic("settings", "sr-ic-sm")} Integration settings</button>` +
             `</div>`;
-          healthBox.querySelector("[data-ov-settings]")?.addEventListener("click", () => NS.switchTab("settings"));
+          healthBox
+            .querySelector("[data-ov-settings]")
+            ?.addEventListener("click", () => NS.switchTab("settings"));
 
-          renderActivityAndReports(dbStats?.recent_tickets || [], res.recent_activity || []);
+          renderActivityAndReports(
+            dbStats?.recent_tickets || [],
+            res.recent_activity || [],
+          );
         })
         .catch((err) => {
           if (!NS.isCurrent(gen)) return;
@@ -389,10 +462,16 @@
           updateKpis();
           distBox.innerHTML =
             `<div class="sr-card-head"><h3>${ic("tag")} Issue Distribution</h3></div>` +
-            NS.ui.errorBanner(err.message || "GitHub unreachable", "retry-overview-gh");
+            NS.ui.errorBanner(
+              err.message || "GitHub unreachable",
+              "retry-overview-gh",
+            );
           issuesBox.innerHTML =
             `<div class="sr-card-head"><h3>${ic("issue-open")} Recently Updated Issues</h3></div>` +
-            NS.ui.errorBanner(err.message || "GitHub unreachable", "retry-overview-gh");
+            NS.ui.errorBanner(
+              err.message || "GitHub unreachable",
+              "retry-overview-gh",
+            );
           healthBox.innerHTML = NS.ui.errorBanner(
             `GitHub integration error: ${err.message || "Disconnected"}`,
             "retry-overview-gh",

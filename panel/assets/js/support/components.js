@@ -10,8 +10,7 @@
       '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/>',
     "issue-closed":
       '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/>',
-    "issue-skip":
-      '<circle cx="12" cy="12" r="9"/><path d="M8.5 15.5l7-7"/>',
+    "issue-skip": '<circle cx="12" cy="12" r="9"/><path d="M8.5 15.5l7-7"/>',
     pin: '<path d="M12 17v5M9 3h6l-1 6 3 3v2H7v-2l3-3z"/>',
     lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',
     unlock:
@@ -31,18 +30,15 @@
     "chevron-left": '<path d="M15 6l-6 6 6 6"/>',
     "chevron-right": '<path d="M9 6l6 6-6 6"/>',
     edit: '<path d="M4 20h4l11-11-4-4L4 16z"/>',
-    trash:
-      '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>',
     external:
       '<path d="M14 4h6v6M20 4L10 14M18 13v5a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h5"/>',
-    quote:
-      '<path d="M10 7H5v6h4v4H6M19 7h-5v6h4v4h-3"/>',
+    quote: '<path d="M10 7H5v6h4v4H6M19 7h-5v6h4v4h-3"/>',
     refresh:
       '<path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 10a8 8 0 10-8 8 8 8 0 006-3"/>',
     shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
-    alert:
-      '<path d="M12 3L2 20h20z"/><path d="M12 9v5M12 17.2v.3"/>',
+    alert: '<path d="M12 3L2 20h20z"/><path d="M12 9v5M12 17.2v.3"/>',
     flame:
       '<path d="M12 3c2 3.5 6 5.8 6 10a6 6 0 11-12 0c0-2.5 1.3-4.6 3-6 .3 2 1.7 3 3 3-1-2.5 0-5 0-7z"/>',
     bell: '<path d="M18 8a6 6 0 10-12 0c0 7-3 8.5-3 8.5h18S18 15 18 8z"/><path d="M10.3 20.5a2 2 0 003.4 0"/>',
@@ -67,15 +63,12 @@
     heading: '<path d="M6 4v16M18 4v16M6 12h12"/>',
     undo: '<path d="M3 8h10a5 5 0 010 10H9M7 4L3 8l4 4"/>',
     redo: '<path d="M21 8H11a5 5 0 000 10h4M17 4l4 4-4 4"/>',
-    expand:
-      '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
-    compress:
-      '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>',
+    expand: '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+    compress: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"/>',
     image:
       '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor"/><path d="M21 16l-5-5-9 9"/>',
     dots: '<circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/>',
-    inbox:
-      '<path d="M4 4h16l2 9v7H2v-7z"/><path d="M2 13h6l2 3h4l2-3h6"/>',
+    inbox: '<path d="M4 4h16l2 9v7H2v-7z"/><path d="M2 13h6l2 3h4l2-3h6"/>',
     bug: '<rect x="7" y="7" width="10" height="12" rx="5"/><path d="M9 7V5M15 7V5M3 13h4M17 13h4M4 8l3 2M20 8l-3 2M4 18l3-2M20 18l-3-2M12 7v12"/>',
     chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-7"/>',
   };
@@ -87,7 +80,9 @@
   }
 
   function normalizeHex(hex) {
-    const clean = String(hex || "6e7781").replace(/^#/, "").trim();
+    const clean = String(hex || "6e7781")
+      .replace(/^#/, "")
+      .trim();
     return /^[0-9a-fA-F]{6}$/.test(clean) ? clean.toLowerCase() : "6e7781";
   }
 
@@ -124,7 +119,11 @@
       }
       h /= 6;
     }
-    return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+    return {
+      h: Math.round(h * 360),
+      s: Math.round(s * 100),
+      l: Math.round(l * 100),
+    };
   }
 
   function labelColors(hex, themeMode) {
@@ -176,9 +175,11 @@
     if (!iso) return null;
     const s = String(iso);
     // Treat naive SQL datetimes as UTC cleanly
-    const norm = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(s) && !/[Z+-]\d/.test(s.slice(-6))
-      ? s.replace(" ", "T") + "Z"
-      : s;
+    const norm =
+      /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(s) &&
+      !/[Z+-]\d/.test(s.slice(-6))
+        ? s.replace(" ", "T") + "Z"
+        : s;
     const d = new Date(norm);
     return Number.isNaN(d.getTime()) ? null : d;
   }
@@ -194,7 +195,11 @@
     if (h < 24) return `${h}h ago`;
     const days = Math.round(h / 24);
     if (days < 30) return `${days}d ago`;
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+    return d.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
   }
 
   function fullTime(iso) {
@@ -211,9 +216,7 @@
 
   function avatar(user, large = false) {
     const login =
-      typeof user === "string"
-        ? user
-        : user?.login || user?.name || "?";
+      typeof user === "string" ? user : user?.login || user?.name || "?";
     const url = typeof user === "object" ? user?.avatar_url : null;
     const cls = large ? "sr-avatar sr-avatar-lg" : "sr-avatar";
     if (url && /^https:\/\//i.test(url)) {
@@ -293,7 +296,11 @@
     if (prevAnchor && prevAnchor === anchor) return;
 
     const selectedSet = new Set(
-      Array.isArray(selected) ? selected.map(String) : selected ? [String(selected)] : [],
+      Array.isArray(selected)
+        ? selected.map(String)
+        : selected
+          ? [String(selected)]
+          : [],
     );
 
     const pop = document.createElement("div");
@@ -331,9 +338,15 @@
       const filtered = items.filter((it) => {
         if (!q) return true;
         return (
-          String(it.label || "").toLowerCase().includes(q) ||
-          String(it.desc || "").toLowerCase().includes(q) ||
-          String(it.value || "").toLowerCase().includes(q)
+          String(it.label || "")
+            .toLowerCase()
+            .includes(q) ||
+          String(it.desc || "")
+            .toLowerCase()
+            .includes(q) ||
+          String(it.value || "")
+            .toLowerCase()
+            .includes(q)
         );
       });
       if (!filtered.length) {
@@ -359,7 +372,9 @@
             `<span class="sr-pop-item-check">${checkHtml}</span>` +
             `<span class="sr-pop-item-content">` +
             `<span class="sr-pop-item-title">${dot}<span>${esc(it.label)}</span></span>` +
-            (it.desc ? `<span class="sr-pop-item-desc">${esc(it.desc)}</span>` : "") +
+            (it.desc
+              ? `<span class="sr-pop-item-desc">${esc(it.desc)}</span>`
+              : "") +
             `</span>` +
             `</button>`
           );
@@ -560,7 +575,10 @@
     }
 
     lb.addEventListener("click", (e) => {
-      if (e.target.closest("[data-lb-close]") || e.target === lb.querySelector(".sr-lb-stage")) {
+      if (
+        e.target.closest("[data-lb-close]") ||
+        e.target === lb.querySelector(".sr-lb-stage")
+      ) {
         closeLightbox();
         return;
       }

@@ -6,8 +6,12 @@
     <script>
       window.NEA_BASE = "/panel/";
       // Recover URLs produced by the previous relative-base router.
-      const clean = location.pathname.replace(/^\/panel\/(?:support\/){2,}/, "/panel/support/");
-      if (clean !== location.pathname) history.replaceState(null, "", clean + location.search + location.hash);
+      const clean = location.pathname.replace(
+        /^\/panel\/(?:support\/){2,}/,
+        "/panel/support/",
+      );
+      if (clean !== location.pathname)
+        history.replaceState(null, "", clean + location.search + location.hash);
     </script>
     <title>Nazar-e-Aalam Admin</title>
     <meta

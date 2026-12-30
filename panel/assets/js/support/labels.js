@@ -91,7 +91,8 @@
     });
     hexEl.addEventListener("input", () => {
       const clean = hexEl.value.replace(/^#/, "").trim();
-      if (/^[0-9a-fA-F]{6}$/.test(clean)) pickEl.value = `#${clean.toLowerCase()}`;
+      if (/^[0-9a-fA-F]{6}$/.test(clean))
+        pickEl.value = `#${clean.toLowerCase()}`;
       updatePreview();
     });
     document.querySelectorAll(".sr-swatch").forEach((sw) => {
@@ -137,7 +138,9 @@
         if (onSaved) onSaved();
       } catch (err) {
         saveBtn.disabled = false;
-        errEl.innerHTML = NS.ui.errorBanner(err.message || "Failed to save label");
+        errEl.innerHTML = NS.ui.errorBanner(
+          err.message || "Failed to save label",
+        );
       }
     });
   }
@@ -181,7 +184,9 @@
       countEl.textContent = filtered.length;
       if (!filtered.length) {
         listEl.innerHTML = NS.ui.emptyState(
-          allLabels.length ? "No labels match search" : "No labels in repository",
+          allLabels.length
+            ? "No labels match search"
+            : "No labels in repository",
           "Initialize recommended labels or create a custom label.",
           "",
           "tag",

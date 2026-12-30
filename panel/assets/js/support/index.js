@@ -79,7 +79,12 @@
       if (!document.getElementById("sr-shell")) return;
       if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
         const tag = (e.target && e.target.tagName) || "";
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable) {
+        if (
+          tag === "INPUT" ||
+          tag === "TEXTAREA" ||
+          tag === "SELECT" ||
+          e.target?.isContentEditable
+        ) {
           return;
         }
         const searchEl = document.getElementById("sr-issue-search");
@@ -157,9 +162,12 @@
     renderWorkspace();
   };
 
-  NS.openCrashDetail = function(id) {
-    NS.state.tab = "issues"; NS.state.source = "crashes"; NS.state.view = "crash";
-    NS.state.detail = {type:"crash", id:String(id)}; renderWorkspace();
+  NS.openCrashDetail = function (id) {
+    NS.state.tab = "issues";
+    NS.state.source = "crashes";
+    NS.state.view = "crash";
+    NS.state.detail = { type: "crash", id: String(id) };
+    renderWorkspace();
   };
 
   NS.openTicketDetail = function openTicketDetail(id) {
@@ -197,9 +205,11 @@
       btn.addEventListener("click", () => {
         const mode = btn.dataset.srThemeBtn;
         NS.setTheme(mode);
-        shell.querySelectorAll("[data-sr-theme-btn]").forEach((b) =>
-          b.classList.toggle("is-active", b.dataset.srThemeBtn === mode),
-        );
+        shell
+          .querySelectorAll("[data-sr-theme-btn]")
+          .forEach((b) =>
+            b.classList.toggle("is-active", b.dataset.srThemeBtn === mode),
+          );
       });
     });
 

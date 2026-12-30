@@ -45,11 +45,15 @@
       NS.syncUnreadBadge();
 
       const visible =
-        NS.state.notifFilter === "unread" ? items.filter((x) => !x.read) : items;
+        NS.state.notifFilter === "unread"
+          ? items.filter((x) => !x.read)
+          : items;
 
       if (!visible.length) {
         listEl.innerHTML = NS.ui.emptyState(
-          NS.state.notifFilter === "unread" ? "All caught up" : "No notifications yet",
+          NS.state.notifFilter === "unread"
+            ? "All caught up"
+            : "No notifications yet",
           NS.state.notifFilter === "unread"
             ? "You have no unread support notifications."
             : "User reports, replies, crashes, and webhook updates appear here.",
@@ -96,30 +100,37 @@
     host.querySelectorAll("[data-nf]").forEach((b) => {
       b.addEventListener("click", () => {
         NS.state.notifFilter = b.dataset.nf;
-        host.querySelectorAll("[data-nf]").forEach((x) =>
-          x.classList.toggle("is-active", x.dataset.nf === NS.state.notifFilter),
-        );
+        host
+          .querySelectorAll("[data-nf]")
+          .forEach((x) =>
+            x.classList.toggle(
+              "is-active",
+              x.dataset.nf === NS.state.notifFilter,
+            ),
+          );
         draw();
       });
     });
 
     host.querySelector("#sr-notif-refresh").addEventListener("click", load);
-    host.querySelector("#sr-notif-readall").addEventListener("click", async (e) => {
-      const btn = e.currentTarget;
-      btn.disabled = true;
-      try {
-        await NS.api.markAllNotificationsRead();
-        items.forEach((x) => {
-          x.read = true;
-        });
-        draw();
-        NS.toast("All notifications marked as read");
-      } catch (err) {
-        NS.toast(err.message || "Action failed", true);
-      } finally {
-        btn.disabled = false;
-      }
-    });
+    host
+      .querySelector("#sr-notif-readall")
+      .addEventListener("click", async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try {
+          await NS.api.markAllNotificationsRead();
+          items.forEach((x) => {
+            x.read = true;
+          });
+          draw();
+          NS.toast("All notifications marked as read");
+        } catch (err) {
+          NS.toast(err.message || "Action failed", true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
 
     listEl.addEventListener("click", async (e) => {
       if (e.target.closest("[data-sr-act='retry-notifs']")) {

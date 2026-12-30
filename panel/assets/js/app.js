@@ -1,7 +1,6 @@
 /* Nazar-e-Aalam — admin panel */
 "use strict";
 
-
 // ============================================================================
 // Helpers
 // ============================================================================
@@ -357,9 +356,13 @@ const isPage = (name) => NAV.some(([n]) => n === name);
 const PAGE_SLUG = (name) =>
   name === "Support & Reliability"
     ? "support"
-    : name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    : name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
 const SLUG_PAGE = Object.fromEntries(NAV.map(([n]) => [PAGE_SLUG(n), n]));
-const urlBase = () => window.NEA_BASE || location.pathname.replace(/[^/]*$/, "");
+const urlBase = () =>
+  window.NEA_BASE || location.pathname.replace(/[^/]*$/, "");
 const pageUrl = (page) => urlBase() + PAGE_SLUG(page);
 
 function parseLocation() {
@@ -544,14 +547,24 @@ async function go(page, opts = {}) {
     if (mode !== "none") {
       const url =
         pageUrl(page) +
-        (opts.sub && opts.sub.length ? "/" + opts.sub.map(encodeURIComponent).join("/") : "") +
+        (opts.sub && opts.sub.length
+          ? "/" + opts.sub.map(encodeURIComponent).join("/")
+          : "") +
         (opts.search || "");
       if (url !== location.pathname + location.search) {
-        history[mode === "replace" ? "replaceState" : "pushState"](null, "", url);
+        history[mode === "replace" ? "replaceState" : "pushState"](
+          null,
+          "",
+          url,
+        );
       }
     }
   } catch {}
-  if (page === "Support & Reliability" && opts.sub && window.NazarSupport?.applyRoute) {
+  if (
+    page === "Support & Reliability" &&
+    opts.sub &&
+    window.NazarSupport?.applyRoute
+  ) {
     window.NazarSupport.applyRoute(opts.sub, opts.search);
   }
   renderNav();
@@ -923,14 +936,11 @@ async function dashboardPage() {
   const dashboardToken = state.navToken;
 
   state.dashboardReady = Promise.allSettled(
-    stats.map((s) => api.get(s.endpoint))
+    stats.map((s) => api.get(s.endpoint)),
   ).then((results) => {
     return new Promise((resolve) => {
       requestAnimationFrame(() => {
-        if (
-          state.page !== "Dashboard" ||
-          state.navToken !== dashboardToken
-        ) {
+        if (state.page !== "Dashboard" || state.navToken !== dashboardToken) {
           resolve();
           return;
         }
@@ -951,7 +961,7 @@ async function dashboardPage() {
             console.error(
               "Dashboard counter failed:",
               stats[i].endpoint,
-              r.reason
+              r.reason,
             );
           }
         });
@@ -4523,7 +4533,11 @@ async function init() {
 
     setBoot("Rendering…");
     const route = resolveInitialRoute();
-    await go(route.page, { history: "replace", sub: route.sub, search: route.search });
+    await go(route.page, {
+      history: "replace",
+      sub: route.sub,
+      search: route.search,
+    });
     routerReady = true;
 
     setBoot("Finishing up…");
@@ -4588,83 +4602,81 @@ window.addEventListener("popstate", () => {
 
 init();
 
-
-
-
 /* ULTRA GLASS — Unified Spotlight Engine */
 (() => {
-    "use strict";
+  "use strict";
 
-    if (window.__neaSpotlight) return;
-    window.__neaSpotlight = true;
+  if (window.__neaSpotlight) return;
+  window.__neaSpotlight = true;
 
-    const selector = [
-        ".card:not(.hero)",
-        ".category-tile",
-        "nav a:not(.act)",
-        ".seg button:not(.on)",
-        ".chip",
-        ".csel-opt",
-        ".qa button",
-        ".b3:not(.danger)",
-        ".tool"
-    ].join(",");
+  const selector = [
+    ".card:not(.hero)",
+    ".category-tile",
+    "nav a:not(.act)",
+    ".seg button:not(.on)",
+    ".chip",
+    ".csel-opt",
+    ".qa button",
+    ".b3:not(.danger)",
+    ".tool",
+  ].join(",");
 
-    let active = null;
-    let pending = null;
-    let frame = 0;
-    let x = 0;
-    let y = 0;
+  let active = null;
+  let pending = null;
+  let frame = 0;
+  let x = 0;
+  let y = 0;
 
-    function clear() {
-        active?.classList.remove("spotlight-active");
-        active = null;
+  function clear() {
+    active?.classList.remove("spotlight-active");
+    active = null;
+    pending = null;
+  }
+
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType === "touch") return;
+      if (!(e.target instanceof Element)) return;
+
+      pending = e.target.closest(selector);
+
+      if (pending?.closest("[disabled], [aria-disabled='true']")) {
         pending = null;
-    }
+      }
 
-    document.addEventListener("pointermove", (e) => {
-        if (e.pointerType === "touch") return;
-        if (!(e.target instanceof Element)) return;
+      x = e.clientX;
+      y = e.clientY;
 
-        pending = e.target.closest(selector);
+      if (frame) return;
 
-        if (pending?.closest("[disabled], [aria-disabled='true']")) {
-            pending = null;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+
+        if (active !== pending) {
+          active?.classList.remove("spotlight-active");
+          active = pending;
         }
 
-        x = e.clientX;
-        y = e.clientY;
+        if (!active?.isConnected) {
+          clear();
+          return;
+        }
 
-        if (frame) return;
+        const rect = active.getBoundingClientRect();
 
-        frame = requestAnimationFrame(() => {
-            frame = 0;
+        active.style.setProperty("--mx", `${x - rect.left}px`);
+        active.style.setProperty("--my", `${y - rect.top}px`);
 
-            if (active !== pending) {
-                active?.classList.remove("spotlight-active");
-                active = pending;
-            }
+        active.classList.add("glass-spotlight", "spotlight-active");
+      });
+    },
+    { passive: true },
+  );
 
-            if (!active?.isConnected) {
-                clear();
-                return;
-            }
+  document.addEventListener("pointerout", (e) => {
+    if (!e.relatedTarget) clear();
+  });
 
-            const rect = active.getBoundingClientRect();
-
-            active.style.setProperty("--mx", `${x - rect.left}px`);
-            active.style.setProperty("--my", `${y - rect.top}px`);
-
-            active.classList.add(
-                "glass-spotlight",
-                "spotlight-active"
-            );
-        });
-    }, { passive: true });
-
-    document.addEventListener("pointerout", (e) => {
-        if (!e.relatedTarget) clear();
-    });
-
-    window.addEventListener("blur", clear);
+  window.addEventListener("blur", clear);
 })();

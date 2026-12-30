@@ -31,10 +31,14 @@
       return {
         items: items.slice(),
         errors: rejectErrors.slice(),
-        urls: items.filter((x) => x.status === "uploaded" && x.url).map((x) => x.url),
+        urls: items
+          .filter((x) => x.status === "uploaded" && x.url)
+          .map((x) => x.url),
         uploading: items.some((x) => x.status === "uploading"),
         hasFailed: items.some((x) => x.status === "failed"),
-        pendingCount: items.filter((x) => x.status === "ready" || x.status === "failed").length,
+        pendingCount: items.filter(
+          (x) => x.status === "ready" || x.status === "failed",
+        ).length,
       };
     }
 
@@ -44,11 +48,15 @@
       for (const file of incoming) {
         if (!file) continue;
         if (items.length >= MAX_FILES) {
-          rejectErrors.push(`Maximum ${MAX_FILES} images allowed per submission.`);
+          rejectErrors.push(
+            `Maximum ${MAX_FILES} images allowed per submission.`,
+          );
           break;
         }
         if (!ALLOWED_TYPES.has(file.type)) {
-          rejectErrors.push(`${file.name || "File"}: only PNG, JPEG, or WebP images are supported.`);
+          rejectErrors.push(
+            `${file.name || "File"}: only PNG, JPEG, or WebP images are supported.`,
+          );
           continue;
         }
         if (file.size <= 0) {
@@ -56,7 +64,9 @@
           continue;
         }
         if (file.size > MAX_BYTES) {
-          rejectErrors.push(`${file.name || "File"}: exceeds 6 MiB limit (${fmtBytes(file.size)}).`);
+          rejectErrors.push(
+            `${file.name || "File"}: exceeds 6 MiB limit (${fmtBytes(file.size)}).`,
+          );
           continue;
         }
         const sig = `${file.name}:${file.size}:${file.lastModified}`;
@@ -90,7 +100,11 @@
       const idx = items.findIndex((x) => x.id === id);
       if (idx === -1) return;
       const [removed] = items.splice(idx, 1);
-      if (removed.previewUrl && typeof URL !== "undefined" && URL.revokeObjectURL) {
+      if (
+        removed.previewUrl &&
+        typeof URL !== "undefined" &&
+        URL.revokeObjectURL
+      ) {
         try {
           URL.revokeObjectURL(removed.previewUrl);
         } catch (_) {}
@@ -110,7 +124,8 @@
       const badgeEl = card.querySelector("[data-att-status-badge]");
       if (pctEl) pctEl.textContent = `${pct}%`;
       if (labelEl) {
-        labelEl.textContent = item.phase === "processing" ? "Finalizing…" : "Uploading…";
+        labelEl.textContent =
+          item.phase === "processing" ? "Finalizing…" : "Uploading…";
       }
       if (barEl) barEl.style.width = `${pct}%`;
       if (ringEl) {
@@ -118,7 +133,8 @@
         ringEl.style.strokeDashoffset = offset.toFixed(2);
       }
       if (badgeEl) {
-        badgeEl.textContent = item.phase === "processing" ? `Finalizing ${pct}%` : `${pct}%`;
+        badgeEl.textContent =
+          item.phase === "processing" ? `Finalizing ${pct}%` : `${pct}%`;
       }
     }
 
@@ -165,7 +181,11 @@
         try {
           await uploadOne(item);
         } catch (err) {
-          failures.push({ id: item.id, name: item.name, error: err?.message || "Upload failed" });
+          failures.push({
+            id: item.id,
+            name: item.name,
+            error: err?.message || "Upload failed",
+          });
         }
       }
       if (failures.length) {
@@ -178,7 +198,11 @@
     function clear() {
       while (items.length) {
         const it = items.pop();
-        if (it.previewUrl && typeof URL !== "undefined" && URL.revokeObjectURL) {
+        if (
+          it.previewUrl &&
+          typeof URL !== "undefined" &&
+          URL.revokeObjectURL
+        ) {
           try {
             URL.revokeObjectURL(it.previewUrl);
           } catch (_) {}
@@ -201,10 +225,12 @@
         : "";
       if (!snap.items.length) {
         container.innerHTML = errHtml;
-        container.querySelector("[data-att-err-dismiss]")?.addEventListener("click", () => {
-          rejectErrors.length = 0;
-          renderGrid(container);
-        });
+        container
+          .querySelector("[data-att-err-dismiss]")
+          ?.addEventListener("click", () => {
+            rejectErrors.length = 0;
+            renderGrid(container);
+          });
         return;
       }
 
@@ -213,11 +239,17 @@
         `<div class="sr-attach-grid">` +
         snap.items
           .map((it) => {
-            const pct = Math.max(0, Math.min(100, Math.round(it.progress || 0)));
-            const dashOffset = (RING_CIRCUMFERENCE * (1 - pct / 100)).toFixed(2);
+            const pct = Math.max(
+              0,
+              Math.min(100, Math.round(it.progress || 0)),
+            );
+            const dashOffset = (RING_CIRCUMFERENCE * (1 - pct / 100)).toFixed(
+              2,
+            );
             let statusBadge = `<span class="sr-badge sr-badge-neutral">Ready</span>`;
             if (it.status === "uploading") {
-              const lbl = it.phase === "processing" ? `Finalizing ${pct}%` : `${pct}%`;
+              const lbl =
+                it.phase === "processing" ? `Finalizing ${pct}%` : `${pct}%`;
               statusBadge = `<span class="sr-badge sr-badge-warn sr-num" data-att-status-badge>${lbl}</span>`;
             } else if (it.status === "uploaded") {
               statusBadge = `<span class="sr-badge sr-badge-open">${NS.ui.ic("check", "sr-ic-sm")} Uploaded</span>`;
@@ -263,22 +295,28 @@
               `<button type="button" class="sr-btn sr-btn-ghost sr-btn-icon" data-att-remove="${esc(it.id)}" aria-label="Remove ${esc(it.name)}" ${it.status === "uploading" ? "disabled" : ""}>${NS.ui.ic("x", "sr-ic-sm")}</button>` +
               `</div>` +
               `</div>` +
-              (it.error ? `<div class="sr-attach-err" title="${esc(it.error)}">${esc(it.error)}</div>` : "") +
+              (it.error
+                ? `<div class="sr-attach-err" title="${esc(it.error)}">${esc(it.error)}</div>`
+                : "") +
               `</div>`
             );
           })
           .join("") +
         `</div>`;
 
-      container.querySelector("[data-att-err-dismiss]")?.addEventListener("click", () => {
-        rejectErrors.length = 0;
-        renderGrid(container);
-      });
+      container
+        .querySelector("[data-att-err-dismiss]")
+        ?.addEventListener("click", () => {
+          rejectErrors.length = 0;
+          renderGrid(container);
+        });
       container.querySelectorAll("[data-att-remove]").forEach((btn) => {
         btn.addEventListener("click", () => remove(btn.dataset.attRemove));
       });
       container.querySelectorAll("[data-att-retry]").forEach((btn) => {
-        btn.addEventListener("click", () => retry(btn.dataset.attRetry).catch(() => {}));
+        btn.addEventListener("click", () =>
+          retry(btn.dataset.attRetry).catch(() => {}),
+        );
       });
       container.querySelectorAll("[data-att-preview]").forEach((el) => {
         el.addEventListener("click", () => {
@@ -287,7 +325,10 @@
           if (idx === -1 || snap.items[idx].status === "uploading") return;
           if (NS.ui && typeof NS.ui.openLightbox === "function") {
             NS.ui.openLightbox(
-              snap.items.map((x) => ({ src: x.url || x.previewUrl, alt: x.name })),
+              snap.items.map((x) => ({
+                src: x.url || x.previewUrl,
+                alt: x.name,
+              })),
               idx,
             );
           }

@@ -4,14 +4,7 @@
   "module": "dhikr",
   "collection": "durood",
   "default_language": "en",
-  "supported_languages": [
-    "en",
-    "guj",
-    "hin",
-    "ur",
-    "ar",
-    "sw"
-  ],
+  "supported_languages": ["en", "guj", "hin", "ur", "ar", "sw"],
   "title": {
     "en": "Durood Collection",
     "guj": "દુરૂદ સંગ્રહ",
@@ -2332,9 +2325,7 @@
       "description": "Source Gujarati prints 'તક્દી લા' (missing 'ન' in 'lana') and 'ઈનક' (for 'innaka').",
       "status": "resolved",
       "resolution": "Corrected 'તક્દી લા' -> 'તક્ઝી લના', 'જમીઈસ્સી આતી' -> 'જમીઇસ્ સય્યિઆતિ', and 'ઈનક' -> 'ઇન્નક' in guj_full_name, matching all other five languages while preserving source.original_recitation verbatim.",
-      "changed_fields": [
-        "dhikrs[4].guj_full_name"
-      ],
+      "changed_fields": ["dhikrs[4].guj_full_name"],
       "supporting_sources": [
         "Standard printed texts of al-Salat al-Munjiyah (Durood-e-Tunajjina)."
       ]
@@ -2367,9 +2358,7 @@
       "description": "Provisional English spelling 'Durood-e-Azaz' corrected to 'Durood-e-Ejaz (Ijaz)' matching source Gujarati 'દુરૂદે એજાજ઼' while retaining seed_key 'durood_azaz'.",
       "status": "resolved",
       "resolution": "Corrected guj_full_name verb ending from 'અલીમત્' to 'અલિમ્ત' ('alimta) consistently with Arabic and the other transliterations while retaining seed_key 'durood_azaz' for database compatibility.",
-      "changed_fields": [
-        "dhikrs[20].guj_full_name"
-      ],
+      "changed_fields": ["dhikrs[20].guj_full_name"],
       "supporting_sources": [
         "durood_azaz.xml source text ('દુરૂદે એજાજ઼') and Arabic 2nd-person singular 'alimta."
       ]
@@ -2384,10 +2373,7 @@
       "description": "Eschatological reward claim (seeing the Prophet ﷺ at death and in the grave) is attributed to 'Salawat ala Sayyid al-Sadat, p. 151' (devotional work), not an authenticated Hadith; requires scholarly verification.",
       "status": "requires_scholar_review",
       "resolution": "Identified the cited book as Yusuf ibn Isma'il al-Nabhani's devotional anthology Afdal al-Salawat 'ala Sayyid al-Sadat (which quotes scholars such as al-Suyuti, al-Sawi, and Ahmad Dahlan on Salawat al-'Ali al-Qadr) rather than a canonical Prophetic Hadith; updated references and review_notes accordingly.",
-      "changed_fields": [
-        "dhikrs[2].references",
-        "dhikrs[2].review_notes"
-      ],
+      "changed_fields": ["dhikrs[2].references", "dhikrs[2].review_notes"],
       "supporting_sources": [
         "Yusuf ibn Isma'il al-Nabhani, Afdal al-Salawat 'ala Sayyid al-Sadat."
       ]
@@ -2402,10 +2388,7 @@
       "description": "Reward claim (1,000 angels / 70 days unable to record reward) is attributed to al-Sha'rani's al-Mizan; similar Hadith reports from Ibn 'Abbas are graded weak in classical Hadith criticism. Requires scholarly verification.",
       "status": "requires_scholar_review",
       "resolution": "Documented the classical Hadith criticism of the related Ibn 'Abbas RA narration (al-Tabarani, al-Mu'jam al-Awsat #235 & al-Kabir #11509; Abu Nu'aym, Hilyat al-Awliya'), graded very weak / munkar by al-Haythami, Ibn Hajar, and al-Albani (Silsilah Da'ifah #5109) due to Hani' ibn al-Mutawakkil, alongside al-Sha'rani's al-Mizan citation.",
-      "changed_fields": [
-        "dhikrs[42].references",
-        "dhikrs[42].review_notes"
-      ],
+      "changed_fields": ["dhikrs[42].references", "dhikrs[42].review_notes"],
       "supporting_sources": [
         "al-Tabarani, al-Mu'jam al-Awsat (#235) and al-Mu'jam al-Kabir (#11509).",
         "al-Haythami (Majma' al-Zawa'id), Ibn Hajar (Lisan al-Mizan), al-Albani (Silsilah Da'ifah #5109)."
@@ -2421,10 +2404,7 @@
       "description": "Title frames this Durood as a means for increasing wealth and prosperity, whereas the classical Hadith of Abu Sa'id al-Khudri RA frames it as spiritual charity for those without wealth. Requires scholarly review.",
       "status": "requires_scholar_review",
       "resolution": "Documented that Ismail Haqqi al-Burusawi's Ruh al-Bayan (on Surah al-Ahzab 33:56) cites Abu al-'Aliyah on the meaning of salat, while the classical Hadith of Abu Sa'id al-Khudri RA (Sahih Ibn Hibban / al-Adab al-Mufrad) frames this supplication as spiritual charity (sadaqah) for those without wealth—not a guaranteed means of increasing material wealth.",
-      "changed_fields": [
-        "dhikrs[43].references",
-        "dhikrs[43].review_notes"
-      ],
+      "changed_fields": ["dhikrs[43].references", "dhikrs[43].review_notes"],
       "supporting_sources": [
         "Ismail Haqqi al-Burusawi, Tafsir Ruh al-Bayan (Surah 33:56).",
         "Hadith of Abu Sa'id al-Khudri RA in Sahih Ibn Hibban and al-Bukhari's al-Adab al-Mufrad."
@@ -2440,10 +2420,7 @@
       "description": "Claim of forgiveness of 80 years of sins on Friday after 'Asr is attributed to 'Sahl bin RA' (truncated narrator name) and al-Qawl al-Badi' p. 196; graded weak (da'if) in Hadith criticism. Requires scholarly verification.",
       "status": "requires_scholar_review",
       "resolution": "Clarified that the truncated attribution 'સહલ બિન રદિયલ્લાહુ તઆલા અન્હુ' corresponds to Sahl ibn 'Abdullah cited in al-Sakhawi's al-Qawl al-Badi' (p. 196) alongside a report from Abu Hurayrah RA, and that classical Hadith critics (al-Sakhawi, al-'Iraqi, al-Albani) grade the fixed 80-times-on-Friday / 80-years-forgiveness reports as weak (da'if).",
-      "changed_fields": [
-        "dhikrs[44].references",
-        "dhikrs[44].review_notes"
-      ],
+      "changed_fields": ["dhikrs[44].references", "dhikrs[44].review_notes"],
       "supporting_sources": [
         "Muhammad ibn 'Abd al-Rahman al-Sakhawi, al-Qawl al-Badi' fi al-Salat 'ala al-Habib al-Shafi' (p. 196)."
       ]
@@ -2490,12 +2467,8 @@
       "description": "Traditional devotional Salawat (Salawat al-Tibb); spiritual devotion must not be presented as a substitute for medical treatment.",
       "status": "resolved",
       "resolution": "Embedded a clear medical/devotional disclaimer across all six languages in entry 26's meaning object (matching the existing Arabic note and review_notes) confirming that Salawat al-Tibb is a spiritual prayer and not a substitute for medical treatment.",
-      "changed_fields": [
-        "dhikrs[25].meaning"
-      ],
-      "supporting_sources": [
-        "Editorial religious & medical safety review."
-      ]
+      "changed_fields": ["dhikrs[25].meaning"],
+      "supporting_sources": ["Editorial religious & medical safety review."]
     }
   ]
 }
